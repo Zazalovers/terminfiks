@@ -128,7 +128,7 @@ export function hashtags(brief: Brief, tags: string[]): string[] {
   return [...new Set([brief.city, ...tags, brief.name].map(clean).filter(Boolean))].map((t) => `#${t}`)
 }
 
-export function writePack(brief: Brief, hasPhoto = false): AdPack {
+export function writePack(brief: Brief, hasPhoto = false, designs = chooseDesigns(brief, hasPhoto)): AdPack {
   const lang: OfflineLang = brief.language in WORDS ? (brief.language as OfflineLang) : 'en'
   const words = WORDS[lang][brief.category]
   const common = COMMON[lang]
@@ -139,10 +139,8 @@ export function writePack(brief: Brief, hasPhoto = false): AdPack {
   const contact = brief.phone
     ? `${common.phone} ${brief.phone}`
     : brief.instagram ? `${common.message} @${brief.instagram.replace(/^@/, '')}` : ''
-  const caption = [
-    words.line,
-    [offer, [brief.name, brief.address, brief.city].filter(Boolean).join(', '), brief.hours, contact].filter(Boolean).join('\n'),
-  ].join('\n\n')
+  const facts = [offer, [brief.name, brief.address, brief.city].filter(Boolean).join(', '), brief.hours, contact].filter(Boolean).join('\n')
+  const caption = (opening: string) => `${opening}\n\n${facts}`
 
   const chat: ChatLine[] = [
     { from: 'customer', text: words.ask },
@@ -155,18 +153,25 @@ export function writePack(brief: Brief, hasPhoto = false): AdPack {
   let hook = seed
   const nextHook = () => words.hooks[hook++ % 2]
 
-  const ads = chooseDesigns(brief, hasPhoto).map((design): AdCopy => {
+  const ads = designs.map((design): AdCopy => {
     const base = {
-      design, cta: words.cta, caption, hashtags: hashtags(brief, words.tags),
+      design, cta: words.cta, hashtags: hashtags(brief, words.tags),
       price: brief.price, items: brief.services, chat,
     }
     switch (design) {
-      case 'receipt': return { ...base, headline: common.receipt[0], sub: common.receipt[1] }
-      case 'tearoff': return { ...base, headline: common.tearoff[0], sub: common.tearoff[1] }
-      case 'chat': return { ...base, headline: common.chat, sub: place }
-      case 'neon': return { ...base, headline: common.open, sub: brief.hours }
-      case 'pricetag': return { ...base, headline: brief.offer.length > 0 && brief.offer.length <= 42 ? brief.offer : nextHook(), sub: place }
-      default: return { ...base, headline: nextHook(), sub: brief.offer || words.line }
+      case 'receipt': return { ...base, headline: common.receipt[0], sub: common.receipt[1], caption: caption(common.receipt.join(' ')) }
+      case 'tearoff': return { ...base, headline: common.tearoff[0], sub: common.tearoff[1], caption: caption(common.tearoff.join(' ')) }
+      case 'chat': return { ...base, headline: common.chat, sub: place, caption: caption(`${common.chat} ${common.reply}`) }
+      case 'neon': return { ...base, headline: common.open, sub: brief.hours, caption: caption(words.line) }
+      case 'pricetag': {
+        const line = nextHook()
+        const short = brief.offer.length > 0 && brief.offer.length <= 42
+        return { ...base, headline: short ? brief.offer : line, sub: place, caption: caption(line) }
+      }
+      default: {
+        const line = nextHook()
+        return { ...base, headline: line, sub: brief.offer || words.line, caption: caption(`${line}\n${words.line}`) }
+      }
     }
   })
   return { brief, ads, plan: planFor(brief.category, common.tip), source: 'builtin' }

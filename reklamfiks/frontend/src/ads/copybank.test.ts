@@ -48,6 +48,15 @@ describe('writePack: the built-in texts', () => {
       }
     }
   })
+  it('writes another caption for every ad, or the profile looks like a mistake', () => {
+    for (const language of OFFLINE_LANGS) {
+      for (const category of CATEGORIES) {
+        const { ads } = writePack({ ...full, language, category })
+        expect(new Set(ads.map((ad) => ad.caption)).size).toBe(ads.length)
+      }
+    }
+  })
+
   it('writes captions with the name and clean hashtags', () => {
     for (const brief of every) {
       for (const ad of writePack(brief).ads) {

@@ -334,12 +334,11 @@ export function button(
   return w
 }
 
-/** How to reach the shop, shortest useful form. */
-export function contactOf(brief: Brief): string {
-  if (brief.phone) return brief.phone
-  if (brief.instagram) return `@${brief.instagram.replace(/^@/, '')}`
-  return brief.address || brief.city
-}
+/** Phone or Instagram name, if we know one. */
+export const reachOf = (brief: Brief): string => brief.phone || (brief.instagram && `@${brief.instagram.replace(/^@/, '')}`)
+
+/** How to find the shop, shortest useful form. */
+export const contactOf = (brief: Brief): string => reachOf(brief) || brief.address || brief.city
 
 export function placeOf(brief: Brief): string {
   return [brief.address, brief.city].filter(Boolean).join(', ')

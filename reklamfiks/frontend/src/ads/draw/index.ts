@@ -2,7 +2,7 @@ import type { AdCopy, Brief, DesignId, Lang } from '../types'
 import { arch } from './arch'
 import { chat } from './chat'
 import {
-  contactOf, drawBlock, fit, FONT, FORMATS, grain, inOutCubic, makeStage, outBack, outExpo, placeOf, progress, scoped, STILL, upper, write,
+  reachOf, drawBlock, fit, FONT, FORMATS, grain, inOutCubic, makeStage, outBack, outExpo, placeOf, progress, scoped, STILL, upper, write,
   type Ctx, type Format, type Photo, type Stage,
 } from './kit'
 import { neon } from './neon'
@@ -44,7 +44,7 @@ function endCard(ctx: Ctx, ad: AdCopy, brief: Brief, t: number): void {
   const { bottom } = drawBlock(ctx, upper(brief.name, brief), { x: box.x, y: box.y + 60, w: box.w, h: 560 }, 24, '#ffffff', {
     maxLines: 3, reveal: (i) => outExpo(progress(t, 0.1 + i * 0.09, 0.6)),
   })
-  const rows = [placeOf(brief), brief.hours, contactOf(brief)].filter((v, i, all) => v && all.indexOf(v) === i)
+  const rows = [placeOf(brief), brief.hours, reachOf(brief)].filter(Boolean)
   rows.forEach((row, i) => {
     const p = outExpo(progress(t, 0.4 + i * 0.1, 0.5))
     const last = i === rows.length - 1

@@ -1,5 +1,5 @@
 import { pastel, tone } from '../color'
-import { contactOf, cover, fit, FONT, grain, initialOf, inOutCubic, outBack, outCubic, placeOf, progress, scoped, sticker, STILL, write, writeLines, type Ctx, type Stage } from './kit'
+import { cover, fit, FONT, grain, initialOf, inOutCubic, outBack, outCubic, placeOf, progress, reachOf, scoped, sticker, STILL, write, writeLines, type Ctx, type Stage } from './kit'
 
 /** A doorway into the shop. Quiet and warm, for salons, cafés and boutiques. */
 export function arch(s: Stage): void {
@@ -9,7 +9,7 @@ export function arch(s: Stage): void {
   const ink = tone(pal.accent, 0.27, 0.07)
 
   const bottom = format === 'story' ? box.y + 1150 : box.y + box.h
-  const info = [brief.name, [placeOf(brief), contactOf(brief)].filter((v, i, all) => v && all.indexOf(v) === i).join('  ')].filter(Boolean)
+  const info = [brief.name, [placeOf(brief), reachOf(brief)].filter(Boolean).join('  ')].filter(Boolean)
   const infoH = info.length * 50
   const head = fit(ctx, ad.headline, FONT.serif, { w: box.w, h: format === 'square' ? 150 : 230, min: 46, max: 112, leading: 1.08 })
   const headH = head.lines.length * head.size * 1.08

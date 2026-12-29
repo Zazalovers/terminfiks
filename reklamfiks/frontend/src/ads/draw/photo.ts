@@ -1,4 +1,4 @@
-import { contactOf, cover, drawBlock, fit, FONT, grain, inOutCubic, outBack, outCubic, outExpo, placeOf, progress, scoped, sticker, STILL, upper, write, writeLines, type Stage } from './kit'
+import { cover, drawBlock, fit, FONT, grain, inOutCubic, outBack, outCubic, outExpo, placeOf, progress, reachOf, scoped, sticker, STILL, upper, write, writeLines, type Stage } from './kit'
 
 /** The owner's own photo, full size, with the sentence on top. */
 export function photo(s: Stage): void {
@@ -31,7 +31,7 @@ export function photo(s: Stage): void {
   })
 
   const late = outCubic(progress(t, 0.9, 0.4))
-  const info = [placeOf(brief), contactOf(brief)].filter((v, i, all) => v && all.indexOf(v) === i)
+  const info = [placeOf(brief), reachOf(brief)].filter(Boolean)
   const infoSize = 38
   const infoH = info.length * infoSize * 1.3
   const sub = ad.sub ? fit(ctx, ad.sub, FONT.bold, { w: box.w, h: 120, min: 28, max: 54, leading: 1.14 }) : { size: 0, lines: [] }

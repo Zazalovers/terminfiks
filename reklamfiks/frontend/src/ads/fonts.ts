@@ -17,11 +17,22 @@ const ALL = [
   '400 40px "Tilt Neon"', '700 40px "Caveat"', '400 40px "Yeseva One"',
 ]
 
+const loaded = new Set<string>()
+let last: Promise<unknown> = Promise.resolve()
+
 /**
  * A canvas doesn't wait for fonts. Load them first, with the real text, so the browser
  * also fetches the files for ë, ç, ü or Cyrillic when the text needs them.
  */
 export async function loadAdFonts(text = ''): Promise<void> {
   const sample = `${text}${text.toLocaleUpperCase()}AaËëÇç0123456789`
-  await Promise.all(ALL.map((font) => document.fonts.load(font, sample)))
+  const fresh = [...new Set(sample)].filter((char) => !loaded.has(char))
+  if (fresh.length > 0) {
+    last = Promise.all([last, ...ALL.map((font) => document.fonts.load(font, fresh.join('')))])
+    fresh.forEach((char) => loaded.add(char))
+  }
+  await last
 }
+
+/** True once text in these letters can be drawn without waiting. */
+export const fontsReadyFor = (text: string) => loaded.size > 0 && [...text].every((char) => loaded.has(char))

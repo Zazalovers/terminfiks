@@ -27,6 +27,10 @@ public sealed class App : WebApplicationFactory<Program>
     {
         builder.UseEnvironment(Environment);
         builder.UseSetting("Data:Path", Folder);
+        // Stands in for the built front end.
+        var web = Directory.CreateDirectory(Path.Combine(Folder, "web")).FullName;
+        File.WriteAllText(Path.Combine(web, "index.html"), "<!doctype html><html><head><title>ReklamFiks</title></head><body></body></html>");
+        builder.UseWebRoot(web);
         foreach (var (key, value) in Config) builder.UseSetting(key, value);
         builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
     }

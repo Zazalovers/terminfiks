@@ -1,0 +1,380 @@
+.landing {
+  --gutter: clamp(16px, 4.5vw, 56px);
+}
+
+.landing__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px var(--gutter);
+}
+
+.landing__top img {
+  width: clamp(118px, 34vw, 176px);
+  height: auto;
+}
+
+@media (max-width: 480px) {
+  .landing__top {
+    margin-right: -8px;
+  }
+
+  .landing__top .langs button {
+    padding: 0 7px;
+    font-size: 0.875rem;
+  }
+}
+
+/* ---------- the wall: a notice to fill in, and the ads it makes ---------- */
+
+.wall {
+  padding: 16px var(--gutter) 22px;
+  background: var(--fiks-orange);
+}
+
+.wall__ads {
+  display: none;
+}
+
+.notice {
+  min-width: 0;
+}
+
+.notice__sheet {
+  padding: 22px 20px 16px;
+  border-radius: 4px 4px 0 0;
+  background: var(--foam);
+}
+
+.notice form {
+  display: grid;
+  gap: 16px;
+}
+
+.notice h1 {
+  margin-bottom: 16px;
+  font-size: clamp(1.625rem, 7.7vw, 2.75rem);
+}
+
+.notice__ads {
+  margin: 0 -20px 16px;
+}
+
+.ads {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 20px;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 20px;
+  scrollbar-width: none;
+}
+
+.ads li {
+  flex: 0 0 min(46%, 260px);
+  scroll-snap-align: start;
+}
+
+.ads canvas {
+  background: rgb(20 22 28 / 12%);
+}
+
+.notice .notice__second {
+  font-size: clamp(1.375rem, 6vw, 1.875rem);
+}
+
+.notice__row {
+  display: grid;
+  grid-template-columns: 1fr 84px;
+  gap: 12px;
+}
+
+.notice__row--offer {
+  grid-template-columns: 1fr 108px;
+}
+
+.notice__number {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 8px;
+}
+
+.notice__note {
+  margin-top: -6px;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.notice .plain {
+  justify-self: center;
+}
+
+.notice__trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.notice__done {
+  padding-bottom: 24px;
+  font-size: 1.1875rem;
+}
+
+/* The strips hang from the sheet. The chosen one is torn off a little. */
+.strips {
+  min-width: 0;
+}
+
+.strips legend {
+  float: left;
+  width: 100%;
+  padding: 4px 20px 14px;
+  background: var(--foam);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.strips__row {
+  clear: both;
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 26px;
+  scrollbar-width: none;
+}
+
+.strip {
+  position: relative;
+  flex: 1 0 44px;
+  display: grid;
+  place-items: center;
+  height: 112px;
+}
+
+.strip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.strip span {
+  writing-mode: vertical-rl;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.strip:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+}
+
+.strip:has(:checked:focus-visible) {
+  outline-color: var(--fiks-orange);
+}
+
+@media (min-width: 900px) {
+  .wall {
+    display: grid;
+    grid-template-columns: minmax(400px, 31rem) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: center;
+    padding: 48px var(--gutter) 40px;
+  }
+
+  .notice__sheet {
+    padding: 36px 32px 20px;
+  }
+
+  .notice__ads {
+    display: none;
+  }
+
+  .strips legend {
+    padding-inline: 32px;
+  }
+
+  .strip {
+    flex-basis: 38px;
+  }
+
+  /* One big ad, two small ones beside it, all ending on the same line. */
+  .wall__ads {
+    display: block;
+    max-width: 800px;
+  }
+
+  .wall__ads .ads {
+    --gap: 16px;
+    display: grid;
+    grid-template-columns: calc((100% - var(--gap) - 12.8px) * 2 / 3 + 12.8px) minmax(0, 1fr);
+    gap: var(--gap);
+    padding: 0;
+    overflow: visible;
+  }
+
+  .wall__ads li:first-child {
+    grid-row: span 2;
+  }
+}
+
+/* ---------- below the wall ---------- */
+
+.landing__pack,
+.landing__steps,
+.landing__prices,
+.landing__questions {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(56px, 11vw, 112px) var(--gutter) 0;
+}
+
+.landing h2 {
+  font-size: clamp(1.625rem, 6.4vw, 2.75rem);
+}
+
+.landing__lead {
+  margin-top: 16px;
+  max-width: 34ch;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.landing__points {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+  max-width: 46ch;
+}
+
+.landing__points li {
+  padding-left: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2541b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 6'/%3E%3C/svg%3E") 0 3px / 20px no-repeat;
+}
+
+.landing__pack {
+  display: grid;
+  gap: 32px;
+}
+
+.landing__pack .reel {
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.landing__prices-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.landing__prices dl {
+  margin: 24px 0 18px;
+  border-top: 3px solid var(--ink);
+}
+
+.landing__prices dl > div {
+  display: grid;
+  gap: 4px 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.landing__prices dt {
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+.landing__amount {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 9vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.landing__amount span {
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.landing__prices > p {
+  max-width: 56ch;
+  color: var(--quiet);
+}
+
+.landing__questions dl {
+  display: grid;
+  gap: 26px;
+  margin: 30px 0 40px;
+}
+
+.landing__questions dt {
+  font-weight: 600;
+}
+
+.landing__questions dd {
+  margin-top: 4px;
+  max-width: 62ch;
+}
+
+.landing__foot {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  margin-top: clamp(64px, 12vw, 120px);
+  padding: 36px var(--gutter) 44px;
+  background: var(--ink);
+  color: var(--foam);
+}
+
+.landing__foot p {
+  white-space: pre-line;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 760px) {
+  .landing__pack {
+    grid-template-columns: 300px 1fr;
+    gap: clamp(40px, 8vw, 110px);
+    align-items: center;
+  }
+
+  .landing__steps {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .landing__steps .steps {
+    margin-top: 6px;
+  }
+
+  .landing__prices dl > div {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+
+  .landing__prices dt {
+    font-size: 1.375rem;
+  }
+
+  .landing__prices dl .landing__amount {
+    grid-row: span 2;
+    grid-column: 2;
+    grid-row-start: 1;
+  }
+
+  .landing__questions dl {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 56px;
+  }
+}

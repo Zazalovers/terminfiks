@@ -1,5 +1,5 @@
 import { alpha, tone } from '../color'
-import { contactOf, fit, FONT, grain, placeOf, random, scoped, STILL, write, writeLines, type Ctx, type Stage } from './kit'
+import { fit, FONT, grain, placeOf, random, reachOf, scoped, STILL, write, writeLines, type Ctx, type Stage } from './kit'
 
 /** The sign in the window at night: open, and until when. */
 export function neon(s: Stage): void {
@@ -15,7 +15,7 @@ export function neon(s: Stage): void {
 
   // Name and address stay readable without the light.
   const bottom = format === 'story' ? box.y + 1180 : box.y + box.h
-  const lines = [brief.name, [placeOf(brief), contactOf(brief)].filter((v, i, all) => v && all.indexOf(v) === i).join('  ')].filter(Boolean)
+  const lines = [brief.name, [placeOf(brief), reachOf(brief)].filter(Boolean).join('  ')].filter(Boolean)
   const first = fit(ctx, lines[0], FONT.heavy, { w: box.w, h: 80, min: 30, max: 62, leading: 1 }).size
   const second = lines[1] ? fit(ctx, lines[1], FONT.text, { w: box.w, h: 60, min: 24, max: 40, leading: 1 }).size : 0
   write(ctx, lines[0], W / 2, bottom - second * 1.6, { font: FONT.heavy(first), color: '#ffffff', align: 'center' })

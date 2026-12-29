@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using ReklamFiks.Api.Ai;
 using ReklamFiks.Api.Data;
 using ReklamFiks.Api.Endpoints;
+using ReklamFiks.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +17,10 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseSqlite($"Data Source={services.GetRequiredService<DataFolder>().Database}"));
 
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter<Currency>()); // "CHF", not "chf"
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+});
 builder.Services.AddValidation();
 builder.Services.AddLimits();
 builder.AddSellerLogin();
@@ -50,7 +54,13 @@ app.Use((context, next) =>
 
 // The built front end, when there is one (see Dockerfile). In development, Vite serves it.
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// Vite puts a hash into the names in /assets, so those can stay in the browser. The page itself is always asked for.
+var files = new StaticFileOptions
+{
+    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl =
+        file.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "no-cache",
+};
+app.UseStaticFiles(files);
 
 app.UseRateLimiter();
 app.UseAuthentication();
@@ -66,7 +76,8 @@ app.MapGet("/health", async (AppDbContext db) =>
 app.MapLogin();
 app.MapPublic();
 app.MapStudio().MapAi();
+app.MapLinkPreview();
 app.MapFallback("/api/{**rest}", () => Results.NotFound());
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", files);
 
 app.Run();

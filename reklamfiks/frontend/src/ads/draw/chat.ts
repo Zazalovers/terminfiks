@@ -1,6 +1,6 @@
 import { alpha, pastel } from '../color'
 import type { ChatLine } from '../types'
-import { contactOf, fit, FONT, grain, initialOf, measurer, outBack, outCubic, progress, scoped, shadow, STILL, write, writeLines, type Ctx, type Stage } from './kit'
+import { fit, FONT, grain, initialOf, measurer, outBack, outCubic, progress, reachOf, scoped, shadow, STILL, write, writeLines, type Ctx, type Stage } from './kit'
 import { wrap } from '../text'
 
 /** How easy it is: two messages and you have a slot. Neutral bubbles, no app is imitated. */
@@ -166,7 +166,7 @@ function field({ ctx, ad, brief, pal }: Stage, r: { x: number; y: number; w: num
     ctx.lineTo(cx - 16 * k, cy)
     ctx.closePath()
     ctx.fill()
-    const text = [ad.cta, contactOf(brief)].filter(Boolean).join(': ')
+    const text = [ad.cta, reachOf(brief)].filter(Boolean).join(': ')
     const { size } = fit(ctx, text, FONT.bold, { w: r.w - d - 90, h: r.h, min: 24, max: 50, leading: 1 })
     write(ctx, text, r.x + 48, cy + size * 0.34, { font: FONT.bold(size), color: pal.ink })
   })

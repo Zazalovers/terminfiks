@@ -52,6 +52,17 @@ public class LeadTests : ApiTest
     }
 
     [Fact]
+    public async Task Currencies_keep_their_capital_letters()
+    {
+        var seller = await App.Seller();
+        var id = await NewShop(seller);
+
+        Assert.Equal("CHF", (await seller.Json($"/api/studio/clients/{id}")).GetProperty("currency").GetString());
+        Assert.Equal("CHF", (await seller.Json("/api/studio/settings")).GetProperty("currency").GetString());
+        Assert.Equal("CHF", (await seller.Json("/api/studio/dashboard")).GetProperty("goalCurrency").GetString());
+    }
+
+    [Fact]
     public async Task Times_are_sent_as_utc()
     {
         var seller = await App.Seller();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_BRIEF } from '../types'
 import { chatTimes } from './chat'
-import { contactOf, initialOf, placeOf, progress, splitPrice, STILL, swing } from './kit'
+import { contactOf, initialOf, placeOf, progress, reachOf, splitPrice, STILL, swing } from './kit'
 
 describe('splitPrice', () => {
   it.each([
@@ -52,6 +52,8 @@ describe('shop details', () => {
     expect(contactOf({ ...brief, phone: '044 000 123' })).toBe('044 000 123')
     expect(contactOf(brief)).toBe('@caj.byrek')
     expect(contactOf({ ...brief, instagram: '' })).toBe('Prizren')
+    // Next to the place, a contact line that repeats the place would look silly.
+    expect(reachOf({ ...brief, instagram: '' })).toBe('')
   })
 
   it('leaves out what is missing', () => {

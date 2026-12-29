@@ -1,5 +1,5 @@
 import { alpha, tone } from '../color'
-import { button, contactOf, fit, FONT, grain, outBack, outCubic, placeOf, POSTER_CAP, progress, scoped, shadow, splitPrice, swing, upper, write, writeLines, type Ctx, type Stage } from './kit'
+import { button, fit, FONT, grain, outBack, outCubic, placeOf, POSTER_CAP, progress, reachOf, scoped, shadow, splitPrice, swing, upper, write, writeLines, type Ctx, type Stage } from './kit'
 
 /** One giant price tag on a string. For offers where the price is the argument. */
 export function pricetag(s: Stage): void {
@@ -43,7 +43,7 @@ export function pricetag(s: Stage): void {
     ctx.globalAlpha = late
     const h = format === 'square' ? 84 : 104
     const used = button(ctx, ad.cta, box.x, y, h, { fill: pal.ink, color: '#ffffff', maxW: box.w * 0.52 })
-    const contact = contactOf(brief)
+    const contact = reachOf(brief)
     const left = box.w - used - 36
     const { size } = fit(ctx, contact, FONT.label, { w: left, h, min: 24, max: 74, leading: 1 })
     write(ctx, contact, box.x + box.w, y + h / 2 + size * 0.25, { font: FONT.label(size), color: pal.ink, align: 'right' })
