@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { centsOf, money, tidyPrice } from './money'
+import { centsOf, inCurrency, money, tidyPrice } from './money'
 
 describe('money', () => {
   it('prints whole amounts without cents', () => {
@@ -23,6 +23,21 @@ describe('tidyPrice', () => {
     expect(tidyPrice('ab CHF 45', 'EUR')).toBe('ab CHF 45')
     expect(tidyPrice('10–15 €', 'CHF')).toBe('10–15 €')
     expect(tidyPrice('', 'CHF')).toBe('')
+  })
+})
+
+describe('inCurrency (the shop turns out to be in another country)', () => {
+  it('keeps the number and changes the money', () => {
+    expect(inCurrency(tidyPrice('2.50', 'CHF'), 'CHF', 'EUR')).toBe('€2.50')
+    expect(inCurrency('CHF 45', 'CHF', 'EUR')).toBe('€45') // typed by hand, with a normal space
+    expect(inCurrency("CHF 1'200", 'CHF', 'EUR')).toBe('€1\u202f200')
+    expect(inCurrency('€7', 'EUR', 'CHF')).toBe('CHF\u00a07')
+  })
+  it('leaves alone what somebody wrote in their own way', () => {
+    for (const price of ['', '45', 'ab CHF 45', '10–15 €', '€45', 'gratis']) expect(inCurrency(price, 'CHF', 'EUR')).toBe(price)
+  })
+  it('does nothing when the money stays the same', () => {
+    expect(inCurrency('€7', 'EUR', 'EUR')).toBe('€7')
   })
 })
 

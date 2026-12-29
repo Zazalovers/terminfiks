@@ -56,6 +56,7 @@ public static class StudioEndpoints
         api.MapPut("/clients/{id:int}", async (int id, ClientInput input, AppDbContext db, TimeProvider clock) =>
         {
             if (await FullClient(db, id) is not { } client) return Results.NotFound();
+            PackRules.MoveTo(input.Currency, client, await db.Settings.SingleAsync());
             Apply(client, input);
             await db.SaveChangesAsync();
             return Results.Ok(client.ToDto(Now(clock)));

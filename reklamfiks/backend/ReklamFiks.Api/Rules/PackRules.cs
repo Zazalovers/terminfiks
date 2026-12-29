@@ -22,6 +22,17 @@ public static class PackRules
     public static DateTime ExtendMonth(DateTime? paidUntil, DateTime now) =>
         (paidUntil > now ? paidUntil.Value : now).AddMonths(1);
 
+    /// <summary>A8: a shop that moves to the other currency gets your price in it. What is paid stays the way it was paid.</summary>
+    public static void MoveTo(Currency currency, Client client, Settings settings)
+    {
+        if (client.Currency == currency) return;
+        var (once, weekly) = settings.PricesIn(currency);
+        client.Currency = currency;
+        if (client.MonthlyPriceCents is not null) client.MonthlyPriceCents = weekly;
+        foreach (var pack in client.Packs.Where(p => p.Status != PackStatus.Paid))
+            (pack.Currency, pack.OnceCents, pack.WeeklyCents) = (currency, once, weekly);
+    }
+
     /// <summary>A3: one free sample per shop. After a first payment, new offers are fine.</summary>
     public static bool SampleUsed(Client client, Pack pack) =>
         client.Packs.All(p => p.PaidAt is null) && client.Packs.Any(p => p != pack && p.SentAt is not null);

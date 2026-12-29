@@ -47,6 +47,47 @@ public class PaymentTests : ApiTest
         Assert.Equal(0, money.GetProperty("openCents").GetInt32());
     }
 
+    /// <summary>The form says "Your price depends on it", so correcting the country must correct the offer too.</summary>
+    [Fact]
+    public async Task A_shop_that_moves_to_another_currency_gets_the_price_in_that_currency()
+    {
+        var (seller, owner) = (await App.Seller(), App.Visitor());
+        var client = await NewShop(seller);
+        var (paid, _) = await NewPack(seller, client);
+        await seller.Post($"/api/studio/clients/{client}/payments", new { plan = "once", packId = paid, amountCents = 9900 });
+        var (open, token) = await NewPack(seller, client);
+        await seller.Put($"/api/studio/packs/{open}", new { design = Design, onceCents = 5000 });
+        await seller.Post($"/api/studio/packs/{open}/sent");
+
+        // Any other change leaves the special price alone.
+        await seller.Put($"/api/studio/clients/{client}", Shop(name: "Barber Shala"));
+        Assert.Equal(("CHF", 5000, 19900), Offer(await seller.Json($"/api/studio/packs/{open}")));
+
+        await seller.Put($"/api/studio/clients/{client}", Shop(currency: "EUR"));
+        Assert.Equal(("EUR", 3900, 7900), Offer(await seller.Json($"/api/studio/packs/{open}")));
+        Assert.Equal(("EUR", 3900, 7900), Offer(await owner.Json($"/api/public/packs/{token}")));
+        // What is paid stays the way it was paid.
+        Assert.Equal(("CHF", 9900, 19900), Offer(await seller.Json($"/api/studio/packs/{paid}")));
+
+        static (string?, int, int) Offer(JsonElement pack) =>
+            (pack.GetProperty("currency").GetString(), pack.GetProperty("onceCents").GetInt32(), pack.GetProperty("weeklyCents").GetInt32());
+    }
+
+    [Fact]
+    public async Task The_monthly_price_moves_to_the_other_currency_too()
+    {
+        var seller = await App.Seller();
+        var client = await NewShop(seller);
+        await seller.Post($"/api/studio/clients/{client}/payments", new { plan = "weekly", amountCents = 19900 });
+
+        await seller.Put($"/api/studio/clients/{client}", Shop(currency: "EUR"));
+
+        var shop = await seller.Json($"/api/studio/clients/{client}");
+        Assert.Equal(7900, shop.GetProperty("monthlyPriceCents").GetInt32());
+        var payment = shop.GetProperty("payments")[0];
+        Assert.Equal(("CHF", 19900), (payment.GetProperty("currency").GetString(), payment.GetProperty("amountCents").GetInt32()));
+    }
+
     [Fact]
     public async Task Payment_details_are_shown_only_after_the_owner_said_yes()
     {

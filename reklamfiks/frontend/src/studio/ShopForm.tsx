@@ -6,8 +6,8 @@ import { api, ApiError, useLoad } from '../lib/api'
 import { toBrief, toPack } from '../lib/brief'
 import { handleOf } from '../lib/instagram'
 import { COLOURS, KINDS } from '../lib/kinds'
-import { tidyPrice, type Currency } from '../lib/money'
-import { DIAL_CODES, dialCodeFor, digitsOf, showNumber } from '../lib/phone'
+import { inCurrency, tidyPrice, type Currency } from '../lib/money'
+import { currencyOf, DIAL_CODES, dialCodeFor, digitsOf, showNumber } from '../lib/phone'
 import { PHOTO_TYPES, shrinkPhoto } from '../lib/photo'
 import { navigate } from '../lib/router'
 import { useStudio } from './context'
@@ -76,7 +76,8 @@ function ShopForm({ title, start, isNew = false, submit, onSave }: FormProps) {
   const [currency, setCurrency] = useState(start.currency)
   const [note, setNote] = useState(start.note)
   const [dial, setDial] = useState<string>(() => DIAL_CODES.find((d) => start.whatsApp.startsWith(d.code))?.code ?? dialCodeFor(start.currency))
-  const [sameNumber, setSameNumber] = useState(() => (start.whatsApp ? digitsOf(start.brief.phone, dial) === start.whatsApp : isNew))
+  // A phone number without WhatsApp was somebody's decision. No number at all is not.
+  const [sameNumber, setSameNumber] = useState(() => (start.whatsApp ? digitsOf(start.brief.phone, dial) === start.whatsApp : !start.brief.phone))
   const [whatsApp, setWhatsApp] = useState(() => showNumber(start.whatsApp))
   const [ownColour, setOwnColour] = useState(!isNew)
   const [problem, setProblem] = useState<{ field: 'name' | 'phone' | 'whatsApp' | 'instagram' | 'form'; text: string } | null>(null)
@@ -92,9 +93,15 @@ function ShopForm({ title, start, isNew = false, submit, onSave }: FormProps) {
     onChange: (event: { target: { value: string } }) => change({ [key]: event.target.value }),
   })
   const kind = (category: Category) => change({ category, ...(!ownColour && { accent: COLOURS[category] }) })
+  /** The prices go along, or a café in Prishtina advertises in francs. */
+  const payIn = (next: Currency) => {
+    const price = (text: string) => inCurrency(text, currency, next)
+    setBrief((old) => ({ ...old, price: price(old.price), services: old.services.map((s) => ({ ...s, price: price(s.price) })) }))
+    setCurrency(next)
+  }
   /** The country says which money the shop pays with. */
   const country = (code: string) => {
-    if (code !== dial) setCurrency(DIAL_CODES.find((d) => d.code === code)!.currency)
+    if (code !== dial) payIn(currencyOf(code))
     setDial(code)
     setProblem(null)
   }
@@ -186,7 +193,7 @@ function ShopForm({ title, start, isNew = false, submit, onSave }: FormProps) {
           </Field>
           <Field label={t.currency} hint={t.currencyHint}>
             {(field) => (
-              <select {...field} value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}>
+              <select {...field} value={currency} onChange={(e) => payIn(e.target.value as Currency)}>
                 <option>CHF</option>
                 <option>EUR</option>
               </select>

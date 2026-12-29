@@ -11,6 +11,13 @@ export const DIAL_CODES = [
 ] as const
 
 export const dialCodeFor = (currency: Currency): string => DIAL_CODES.find((d) => d.currency === currency)!.code
+export const currencyOf = (dialCode: string): Currency => DIAL_CODES.find((d) => d.code === dialCode)!.currency
+
+/** Copied numbers bring their country along: "+383 44…" → "383". */
+export function dialCodeIn(input: string): string | undefined {
+  const number = input.replace(/[^\d+]/g, '').replace(/^00/, '+')
+  return DIAL_CODES.find((d) => number.startsWith(`+${d.code}`))?.code
+}
 
 /** "079 000 12 34" → "41790001234", the form WhatsApp links need. Empty when it isn't a phone number. */
 export function digitsOf(input: string, dialCode: string): string {

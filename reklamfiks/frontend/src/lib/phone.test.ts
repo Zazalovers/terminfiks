@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { digitsOf, showNumber } from './phone'
+import { currencyOf, dialCodeIn, digitsOf, showNumber } from './phone'
 
 describe('digitsOf', () => {
   it('adds the country code to a local number', () => {
@@ -31,6 +31,22 @@ describe('digitsOf', () => {
     expect(digitsOf('0664 1234567', '43')).toBe('436641234567')
     expect(digitsOf('+33 6 12 34 56 78', '41')).toBe('33612345678')
   })
+})
+
+describe('dialCodeIn', () => {
+  it('reads the country from a number that was copied from Instagram or Google', () => {
+    expect(dialCodeIn('+383 44 000 123')).toBe('383')
+    expect(dialCodeIn('0041 79 000 12 34')).toBe('41')
+    expect(dialCodeIn(' +389')).toBe('389')
+  })
+  it('says nothing for local numbers and for countries we do not know', () => {
+    for (const number of ['', '044 000 123', '+3', '+33 6 12 34 56 78', '41 79 000 12 34']) expect(dialCodeIn(number)).toBeUndefined()
+  })
+})
+
+it('knows the money of a country', () => {
+  expect(currencyOf('41')).toBe('CHF')
+  expect(currencyOf('383')).toBe('EUR')
 })
 
 describe('showNumber', () => {

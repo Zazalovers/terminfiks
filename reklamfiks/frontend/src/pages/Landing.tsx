@@ -7,8 +7,8 @@ import { api, ApiError, useLoad } from '../lib/api'
 import { handleOf } from '../lib/instagram'
 import { COLOURS, KINDS } from '../lib/kinds'
 import { useLang, type UiLang } from '../lib/lang'
-import { money, tidyPrice, type Currency } from '../lib/money'
-import { DIAL_CODES, dialCodeFor, digitsOf } from '../lib/phone'
+import { inCurrency, money, tidyPrice, type Currency } from '../lib/money'
+import { currencyOf, DIAL_CODES, dialCodeFor, dialCodeIn, digitsOf } from '../lib/phone'
 import { whatsAppLink } from '../lib/messages'
 import { LANDING, type LandingCopy } from './landing.copy'
 import './landing.css'
@@ -38,7 +38,14 @@ export default function Landing() {
   const [colour, setColour] = useState<string | null>(null)
   const [offer, setOffer] = useState('')
   const [price, setPrice] = useState('')
+  const [dial, setDial] = useState<string | null>(null)
   const nameInput = useRef<HTMLInputElement>(null)
+
+  // Until somebody chooses a country, the language says where the shop probably is.
+  const countryFor = (language: UiLang) => dial ?? dialCodeFor(language === 'de' ? 'CHF' : 'EUR')
+  const dialCode = countryFor(lang)
+  /** The price goes along to the money of the other country. */
+  const moveTo = (code: string) => setPrice(inCurrency(price, currencyOf(dialCode), currencyOf(code)))
 
   const brief = useMemo<Brief>(() => ({
     ...EMPTY_BRIEF, category, language: lang, accent: colour ?? COLOURS[category], offer: offer.trim(), price: price.trim(),
@@ -66,15 +73,16 @@ export default function Landing() {
     <div className="landing">
       <header className="landing__top">
         <img src="/reklamfiks-logo-light.svg" alt="ReklamFiks" width={168} height={32} />
-        <LangSwitch lang={lang} offered={OFFERED} onChange={setLang} />
+        <LangSwitch lang={lang} offered={OFFERED} onChange={(next) => { moveTo(countryFor(next)); setLang(next) }} />
       </header>
 
       <main>
         <section className="wall">
           <Notice
             copy={copy} lang={lang} brief={brief} name={name} nameInput={nameInput} ads={ads}
-            city={city} offer={offer} price={price}
+            city={city} offer={offer} price={price} dialCode={dialCode}
             onName={setName} onCity={setCity} onCategory={setCategory} onColour={setColour} onOffer={setOffer} onPrice={setPrice}
+            onCountry={(code) => { moveTo(code); setDial(code) }}
           />
           <div className="wall__ads">{ads}</div>
         </section>
@@ -160,6 +168,7 @@ interface NoticeProps {
   city: string
   offer: string
   price: string
+  dialCode: string
   nameInput: RefObject<HTMLInputElement | null>
   ads: ReactNode
   onName: (value: string) => void
@@ -168,21 +177,20 @@ interface NoticeProps {
   onColour: (value: string) => void
   onOffer: (value: string) => void
   onPrice: (value: string) => void
+  onCountry: (dialCode: string) => void
 }
 
 /** The form is a paper notice with tear-off strips, like the logo. The strips choose the kind of shop. */
-function Notice({ copy, lang, brief, name, city, offer, price, nameInput, ads, ...on }: NoticeProps) {
+function Notice({ copy, lang, brief, name, city, offer, price, dialCode, nameInput, ads, ...on }: NoticeProps) {
   const [step, setStep] = useState<'shop' | 'contact' | 'done'>('shop')
   const [problem, setProblem] = useState('')
   const [sending, setSending] = useState(false)
-  const [dial, setDial] = useState<string | null>(null)
   const [number, setNumber] = useState('')
   const [instagram, setInstagram] = useState('')
   const [website, setWebsite] = useState('')
   const title = useRef<HTMLHeadingElement>(null)
 
-  const dialCode = dial ?? dialCodeFor(lang === 'de' ? 'CHF' : 'EUR')
-  const currency = DIAL_CODES.find((d) => d.code === dialCode)!.currency
+  const currency = currencyOf(dialCode)
 
   // After a step the old button is gone. Send the focus to the new title, so nobody gets lost.
   const first = useRef(true)
@@ -196,6 +204,12 @@ function Notice({ copy, lang, brief, name, city, offer, price, nameInput, ads, .
     setProblem('')
     set(event.target.value)
   }
+
+  const typeNumber = typed((value) => {
+    setNumber(value)
+    const code = dialCodeIn(value)
+    if (code) on.onCountry(code)
+  })
 
   const next = (event: FormEvent) => {
     event.preventDefault()
@@ -219,7 +233,7 @@ function Notice({ copy, lang, brief, name, city, offer, price, nameInput, ads, .
     try {
       await api('POST', '/public/leads', {
         name: name.trim(), city: city.trim(), category: brief.category, whatsApp, instagram: handle,
-        currency, website, brief: { ...brief, city: city.trim(), phone: number.trim(), instagram: handle },
+        currency, website, brief: { ...brief, city: city.trim(), price: tidyPrice(price, currency), phone: number.trim(), instagram: handle },
       })
       setStep('done')
     } catch (error) {
@@ -265,10 +279,10 @@ function Notice({ copy, lang, brief, name, city, offer, price, nameInput, ads, .
             <div className="field">
               <label htmlFor="notice-number">{copy.whatsApp}</label>
               <div className="notice__number">
-                <select aria-label={copy.country} value={dialCode} onChange={(e) => setDial(e.target.value)}>
+                <select aria-label={copy.country} value={dialCode} onChange={(e) => on.onCountry(e.target.value)}>
                   {DIAL_CODES.map((d) => <option key={d.code} value={d.code}>+{d.code}</option>)}
                 </select>
-                <input id="notice-number" type="tel" value={number} onChange={typed(setNumber)} placeholder={copy.numberExample[currency]} maxLength={24} autoComplete="tel" aria-describedby="notice-problem notice-privacy" />
+                <input id="notice-number" type="tel" value={number} onChange={typeNumber} placeholder={copy.numberExample[currency]} maxLength={24} autoComplete="tel" aria-describedby="notice-problem notice-privacy" />
               </div>
             </div>
             <label className="field">

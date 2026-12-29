@@ -16,9 +16,9 @@ public abstract class ApiTest : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    protected static object Shop(string name = "Berber Shala", string whatsApp = "41790001234", string instagram = "", string city = "Winterthur") => new
+    protected static object Shop(string name = "Berber Shala", string whatsApp = "41790001234", string instagram = "", string city = "Winterthur", string currency = "CHF") => new
     {
-        name, city, category = "barber", whatsApp, instagram, currency = "CHF", note = "",
+        name, city, category = "barber", whatsApp, instagram, currency, note = "",
         brief = new { name, city, language = "de", accent = "#f2541b" },
     };
 

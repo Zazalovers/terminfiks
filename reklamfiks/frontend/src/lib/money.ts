@@ -13,6 +13,12 @@ export function tidyPrice(text: string, currency: Currency): string {
   return cents ? money(cents, currency) : text.trim()
 }
 
+/** A price follows the shop to another country: "CHF 45" → "€45". Anything else stays the way it was typed. */
+export function inCurrency(text: string, from: Currency, to: Currency): string {
+  const cents = (from === 'CHF' ? /^\s*CHF/i : /^\s*(€|EUR)/i).test(text) ? centsOf(text) : null
+  return cents && from !== to ? money(cents, to) : text
+}
+
 /** "49,5" → 4950. Null when there is no amount in it. */
 export function centsOf(text: string): number | null {
   const match = text.replace(/['’\s\u202f]/g, '').match(/^(?:CHF|EUR|€)?(\d{1,6})(?:[.,](\d{1,2}))?$/i)

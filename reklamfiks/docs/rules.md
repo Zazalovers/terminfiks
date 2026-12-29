@@ -39,11 +39,11 @@ ReklamFiks is a **separate product** from TerminFiks. TerminFiks v1 stays withou
 | **A5** | **No mass messages.** The studio prepares one message for one shop. You send it yourself. There is no bulk send and no Instagram bot. |
 | **A6** | **Clean files only after payment.** Before that, the server only hands out small previews with a watermark. The check is on the server, not in the browser. |
 | **A7** | An unpaid link **expires 30 days** after it was sent. |
-| **A8** | **Prices are copied into the pack** when it is made. Changing your prices later doesn't change old offers. |
+| **A8** | **Prices are copied into the pack** when it is made. Changing your prices later doesn't change old offers. Only when a shop moves to the other currency (a wrong country, for example), everything it hasn't paid yet gets your price in that currency. |
 | **A9** | **Monthly = one new pack every week** for as long as it is paid. New packs for a paying monthly shop are unlocked straight away. Three days before the paid month ends, the to-do list says so. A new pack avoids the designs and headlines of the earlier ones. The built-in texts run out after a few weeks and come back, so use the AI for monthly shops. |
 | **A10** | **Ad budget is not our money.** The owner runs the ad from their own Instagram or Meta account and pays Meta directly. |
 | **A11** | **Personal data:** we store the shop's name, phone and Instagram handle, nothing about the shop's customers. Deleting a shop deletes its packs and files too. A request from the landing page is only used to send that sample. |
-| **A12** | Times are stored in UTC, money as integer cents with a currency (CHF or EUR). |
+| **A12** | Times are stored in UTC, money as integer cents with a currency (CHF or EUR). The country of the phone number decides the currency, also when a number is pasted with its country code, and the shop's own prices go along. |
 | **A13** | **A draft follows the shop's details**, a sent pack doesn't. If a price changes after sending, open the pack, change the details there and tap "Update link". The link stays the same. |
 | **A14** | **Visits, not page loads.** The studio shows how often the owner looked. Loading the page again within 30 minutes is the same visit, and your own visits don't count. |
 | **A15** | **Phone numbers** are saved with their country code and checked against the length of numbers in that country, because a wrong number means a message to a stranger. |
