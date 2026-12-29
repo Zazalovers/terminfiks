@@ -65,12 +65,12 @@ describe('checkFacts (rule A1)', () => {
 })
 
 describe('phone numbers are not prices', () => {
-  const withPhone = { ...brief, phone: '+41 79 120 20 20' }
+  const withPhone = { ...brief, phone: '+41 79 000 20 20' }
   it('still flags a number that only appears in the phone number', () => {
     expect(checkFacts({ ...ad, headline: '20% auf alles' }, withPhone).map((i) => i.text)).toEqual(['20%'])
   })
   it('accepts the phone number in the local spelling', () => {
-    expect(checkFacts({ ...ad, caption: 'Ruf an: 079 120 20 20.' }, withPhone)).toEqual([])
+    expect(checkFacts({ ...ad, caption: 'Ruf an: 079 000 20 20.' }, withPhone)).toEqual([])
   })
 })
 
