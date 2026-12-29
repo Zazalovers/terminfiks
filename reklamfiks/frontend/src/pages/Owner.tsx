@@ -139,7 +139,7 @@ function Shop({ pack, base, answerUrl, reload }: { pack: PublicPack; base: strin
             <div>
               <section className="owner__intro">
                 <Title>{pack.shop}, <span>{copy.title}</span></Title>
-                <ReelVideo src={`${base}/files/preview/reel.mp4`} poster={`${base}/files/preview/ad-1-feed.jpg`} copy={copy} />
+                <ReelVideo src={`${base}/files/preview/reel.mp4`} poster={`${base}/files/preview/ad-1-story.jpg`} copy={copy} />
                 <p>{copy.lead}</p>
               </section>
               {ads}

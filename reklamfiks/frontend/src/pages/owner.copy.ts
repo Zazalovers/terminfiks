@@ -67,7 +67,7 @@ export const OWNER: Record<UiLang, OwnerCopy> = {
       copy: 'Kopjo tekstin', copied: 'U kopjua',
       guide: 'Kështu i arrin njerëzit përreth',
       steps: (p) => [
-        'Posto reklamën e parë në Instagram bashkë me tekstin. Të nesërmen posto Reelin.',
+        'Posto reklamën e parë në Instagram bashkë me tekstin. Të nesërmen posto Reelin. Reeli s’ka zë, prandaj zgjidh një këngë në Instagram.',
         'Nën postim shtyp «Boost post». Për këtë të duhet një llogari biznesi, që është falas.',
         `Zgjidh njerëz nga ${p.ageMin} deri në ${p.ageMax} vjeç, deri në ${p.radiusKm} km larg dyqanit.`,
         `Lëre ${p.days} ditë. Buxhetin e cakton vetë. Fillo me pak dhe shto vetëm nëse njerëzit shkruajnë.`,
@@ -104,7 +104,7 @@ export const OWNER: Record<UiLang, OwnerCopy> = {
       copy: 'Text kopieren', copied: 'Kopiert',
       guide: 'So erreichst du Leute in deiner Nähe',
       steps: (p) => [
-        'Poste die erste Anzeige mit dem Text auf Instagram. Am nächsten Tag postest du das Reel.',
+        'Poste die erste Anzeige mit dem Text auf Instagram. Am nächsten Tag postest du das Reel. Es hat keinen Ton, such dir dafür in Instagram ein Lied aus.',
         'Tipp unter dem Post auf «Beitrag bewerben». Dafür brauchst du ein Business-Konto, das ist gratis.',
         `Wähl Leute von ${p.ageMin} bis ${p.ageMax} Jahren, höchstens ${p.radiusKm} km vom Laden entfernt.`,
         `Lass sie ${p.days} Tage laufen. Das Budget bestimmst du. Fang klein an und erhöhe erst, wenn Leute schreiben.`,
@@ -141,7 +141,7 @@ export const OWNER: Record<UiLang, OwnerCopy> = {
       copy: 'Copy the text', copied: 'Copied',
       guide: 'How to reach people near you',
       steps: (p) => [
-        'Post the first ad on Instagram together with its text. Post the Reel the day after.',
+        'Post the first ad on Instagram together with its text. Post the Reel the day after. It has no sound, so pick a song in Instagram.',
         'Tap “Boost post” under the post. You need a business account for this, which is free.',
         `Choose people from ${p.ageMin} to ${p.ageMax} years old, at most ${p.radiusKm} km from the shop.`,
         `Let it run for ${p.days} days. You decide the budget. Start small and only add more when people write to you.`,

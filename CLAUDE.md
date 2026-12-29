@@ -30,6 +30,7 @@ backend/
     Models/               one class per table + Enums.cs
     Migrations/           EF Core migrations
 docs/                     business, rules, brand, stack, data model
+reklamfiks/               a separate product (ad studio) with its own CLAUDE.md, docs and commands
 ```
 
 ## Commands

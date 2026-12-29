@@ -22,7 +22,7 @@ ReklamFiks is a **separate product** from TerminFiks. TerminFiks v1 stays withou
 2. **Make the pack.** 3 ads + 1 Reel. AI writes the text (or the built-in texts do, when there is no API key). You pick designs and fix words.
 3. **Send the link.** The studio saves small, watermarked previews and opens WhatsApp with one personal message. You press send.
 4. **The owner answers on the page:** once, every week, or not interested.
-5. **They pay you** (bank transfer, TWINT, payment link, cash). You tap "Paid".
+5. **They pay you** (bank transfer, TWINT, payment link, cash). You tap "Paid". That also works before the pack is sent, for example when somebody pays you in the shop.
 6. **The same link unlocks** the clean files in every format, plus a short guide for posting them.
 7. **The to-do list** on the start page says who needs a follow-up, a payment or a new pack today.
 
@@ -32,18 +32,21 @@ ReklamFiks is a **separate product** from TerminFiks. TerminFiks v1 stays withou
 
 | # | Rule |
 |---|---|
-| **A1** | **Only facts.** Every number in an ad (price, discount, time, year) has to be in the shop's own details. The studio flags numbers that are not, and words like "best", "No. 1" and "guaranteed". The AI gets the same rule. |
-| **A2** | **No fake people.** No AI-generated people, no invented reviews, no fake customer quotes. Photos come from the owner or are used with their permission. Every design also works without a photo. |
-| **A3** | **One free sample per shop**, then it costs money. |
+| **A1** | **Only facts.** Every number in an ad (price, discount, time, year) has to be in the shop's own details, and every amount of money has to be one of the shop's own prices. The studio flags what is not, and words like "best", "No. 1" and "guaranteed". The AI gets the same rule, and it never writes the prices itself: the app takes them from the details. |
+| **A2** | **No fake people.** No AI-generated people, no invented reviews, no fake customer quotes. Photos come from the owner or are used with their permission. Only the photo design needs one, the other seven work without. |
+| **A3** | **One free sample per shop**, then it costs money. A second pack for a shop that never paid can only be sent after a payment. |
 | **A4** | **At most 2 follow-ups**: 2 days after sending, then 5 days after the first follow-up. 7 days later the pack is closed. "Not interested" stops everything immediately. |
 | **A5** | **No mass messages.** The studio prepares one message for one shop. You send it yourself. There is no bulk send and no Instagram bot. |
 | **A6** | **Clean files only after payment.** Before that, the server only hands out small previews with a watermark. The check is on the server, not in the browser. |
 | **A7** | An unpaid link **expires 30 days** after it was sent. |
 | **A8** | **Prices are copied into the pack** when it is made. Changing your prices later doesn't change old offers. |
-| **A9** | **Monthly = one new pack every week** for as long as it is paid. New packs for a paying monthly shop are unlocked straight away. Three days before the paid month ends, the to-do list says so. |
+| **A9** | **Monthly = one new pack every week** for as long as it is paid. New packs for a paying monthly shop are unlocked straight away. Three days before the paid month ends, the to-do list says so. A new pack avoids the designs and headlines of the earlier ones. The built-in texts run out after a few weeks and come back, so use the AI for monthly shops. |
 | **A10** | **Ad budget is not our money.** The owner runs the ad from their own Instagram or Meta account and pays Meta directly. |
 | **A11** | **Personal data:** we store the shop's name, phone and Instagram handle, nothing about the shop's customers. Deleting a shop deletes its packs and files too. A request from the landing page is only used to send that sample. |
 | **A12** | Times are stored in UTC, money as integer cents with a currency (CHF or EUR). |
+| **A13** | **A draft follows the shop's details**, a sent pack doesn't. If a price changes after sending, open the pack, change the details there and tap "Update link". The link stays the same. |
+| **A14** | **Visits, not page loads.** The studio shows how often the owner looked. Loading the page again within 30 minutes is the same visit, and your own visits don't count. |
+| **A15** | **Phone numbers** are saved with their country code and checked against the length of numbers in that country, because a wrong number means a message to a stranger. |
 
 ---
 
@@ -60,8 +63,8 @@ Checked top to bottom; the first match wins.
 | Sample sent, no answer, 2+ days, no follow-up yet | **Follow up** |
 | One follow-up sent, 5+ days ago | **Follow up (last one)** |
 | Two follow-ups sent, 7+ days ago | **Close it** |
-| Paid once, 14+ days ago, not asked yet | **Ask how it went** (and offer weekly) |
-| Pack started but not sent | **Finish the pack** |
+| Paid once, 14+ days ago, not asked yet | **Ask how it went** (and offer weekly). Not after a subscription that ended. |
+| Pack started or already paid, but not sent | **Finish the pack** |
 
 ---
 

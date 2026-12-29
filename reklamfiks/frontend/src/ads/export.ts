@@ -85,13 +85,15 @@ export async function renderPack(
   const { ads, brief } = pack
   const files: PackFile[] = []
   // Stills take a tenth of the time, the two videos the rest.
-  const stills = ads.length * 4
+  const stills = ads.length * 4 + 1
   const still = async (variant: PackFile['variant'], i: number, format: Format) => {
     const preview = variant === 'preview'
     const blob = await renderStill(ads[i], brief, photo, format, { width: preview ? 540 : 1080, mark: preview })
     files.push({ variant, name: `ad-${i + 1}-${format}.jpg`, blob })
     onProgress((files.length / stills) * 0.1)
   }
+  // Stands in for the Reel until it plays, and iPhones that save power wait for a tap.
+  await still('preview', 0, 'story')
   for (let i = 0; i < ads.length; i++) {
     signal?.throwIfAborted()
     await still('preview', i, 'feed')
