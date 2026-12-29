@@ -9,7 +9,8 @@ function useAdFonts(text: string): number {
   const [version, setVersion] = useState(0)
   useEffect(() => {
     let here = true
-    void loadAdFonts(text).then(() => here && setVersion((v) => v + 1))
+    // Without a connection, plain letters are better than an empty box. Making the files is stricter: that stops.
+    void loadAdFonts(text).catch(() => {}).then(() => here && setVersion((v) => v + 1))
     return () => {
       here = false
     }

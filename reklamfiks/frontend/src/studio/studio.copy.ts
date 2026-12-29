@@ -76,6 +76,7 @@ export interface StudioCopy {
     payments: string
     addPayment: string
     undo: string
+    undoTitle: string
     undoSure: string
     edit: string
     note: string
@@ -204,6 +205,7 @@ export interface StudioCopy {
     makingTitle: string
     makingText: string
     failedTitle: string
+    failedText: string
     noVideo: string
     notForInstagram: string
     readyTitle: (shop: string) => string
@@ -298,7 +300,7 @@ export const STUDIO: Record<StudioLang, StudioCopy> = {
       subscription: 'Abonimi', paidUntil: (amount, date) => `${amount} në muaj. I paguar deri më ${date}.`, paidOver: (date) => `Ishte i paguar deri më ${date}.`,
       nextMonthPaid: 'Muaji tjetër u pagua', stop: 'Ndale abonimin',
       stopSure: (shop) => `Ta ndal abonimin e ${shop}? Paketat e paguara mbeten të hapura.`,
-      payments: 'Pagesat', addPayment: 'Shëno pagesën', undo: 'Fshije',
+      payments: 'Pagesat', addPayment: 'Shëno pagesën', undo: 'Fshije', undoTitle: 'Fshije pagesën',
       undoSure: 'Ta fshij këtë pagesë? Reklamat mbyllen përsëri.',
       edit: 'Ndrysho të dhënat', note: 'Shënim', remove: 'Fshije dyqanin',
       removeSure: (shop) => `Ta fshij ${shop}? Paketat, skedarët dhe pagesat humbin përgjithmonë.`,
@@ -352,7 +354,7 @@ export const STUDIO: Record<StudioLang, StudioCopy> = {
     },
     ai: {
       writing: 'AI po shkruan tekste për këtë dyqan…', stop: 'Ndale', done: 'AI shkroi tekste të reja.', undo: 'Kthe të vjetrat',
-      all: 'Shkruaji të gjitha përsëri', wish: 'Çfarë duhet ndryshuar?', wishExample: 'më shkurt dhe me humor',
+      all: 'Shkruaji të gjitha përsëri', wish: 'Çfarë duhet ndryshuar?', wishExample: 'më miqësor',
       wishes: ['Më shkurt', 'Me më shumë humor', 'Më drejtpërdrejt'], go: 'Shkruaje përsëri',
       keep: 'Tekstet e tanishme mbeten.',
       problems: {
@@ -366,7 +368,7 @@ export const STUDIO: Record<StudioLang, StudioCopy> = {
     },
     finish: {
       checkTitle: 'A është kjo e vërtetë?', checkGo: 'Po, është e saktë', checkBack: 'Ndryshoje',
-      makingTitle: 'Po bëhen skedarët', makingText: 'Lëre këtë dritare të hapur.', failedTitle: 'Nuk funksionoi',
+      makingTitle: 'Po bëhen skedarët', makingText: 'Lëre këtë dritare të hapur.', failedTitle: 'Nuk funksionoi', failedText: 'Kontrollo internetin dhe provo përsëri. Nëse nuk ndihmon, ngarkoje faqen përsëri.',
       noVideo: 'Ky shfletues nuk bën dot video. Hape studion në Chrome, Edge ose Safari.',
       notForInstagram: 'Ky shfletues bën video që Instagrami nuk e pranon. Bëje paketën në Chrome, Edge ose Safari para se ta shesësh.',
       readyTitle: (shop) => `Gati për ${shop}`, price: 'Çmimi për këtë dyqan', once: 'Kjo paketë', weekly: 'Abonimi në muaj',
@@ -437,8 +439,8 @@ export const STUDIO: Record<StudioLang, StudioCopy> = {
       subscription: 'Abo', paidUntil: (amount, date) => `${amount} im Monat. Bezahlt bis ${date}.`, paidOver: (date) => `War bis ${date} bezahlt.`,
       nextMonthPaid: 'Nächster Monat ist bezahlt', stop: 'Abo beenden',
       stopSure: (shop) => `Das Abo von ${shop} beenden? Bezahlte Pakete bleiben offen.`,
-      payments: 'Zahlungen', addPayment: 'Zahlung eintragen', undo: 'Löschen',
-      undoSure: 'Diese Zahlung löschen? Die Anzeigen sind dann wieder gesperrt.',
+      payments: 'Zahlungen', addPayment: 'Zahlung eintragen', undo: 'Löschen', undoTitle: 'Zahlung löschen',
+      undoSure: 'Hast du dich vertippt? Ohne die Zahlung sind die Anzeigen wieder gesperrt.',
       edit: 'Angaben ändern', note: 'Notiz', remove: 'Laden löschen',
       removeSure: (shop) => `${shop} löschen? Pakete, Dateien und Zahlungen sind dann für immer weg.`,
     },
@@ -491,7 +493,7 @@ export const STUDIO: Record<StudioLang, StudioCopy> = {
     },
     ai: {
       writing: 'Die AI schreibt gerade Texte für diesen Laden …', stop: 'Abbrechen', done: 'Die AI hat neue Texte geschrieben.', undo: 'Alte zurückholen',
-      all: 'Alle neu schreiben', wish: 'Was soll anders sein?', wishExample: 'kürzer und mit Humor',
+      all: 'Alle neu schreiben', wish: 'Was soll anders sein?', wishExample: 'freundlicher',
       wishes: ['Kürzer', 'Mit mehr Humor', 'Direkter'], go: 'Neu schreiben',
       keep: 'Die jetzigen Texte bleiben.',
       problems: {
@@ -505,7 +507,7 @@ export const STUDIO: Record<StudioLang, StudioCopy> = {
     },
     finish: {
       checkTitle: 'Stimmt das wirklich?', checkGo: 'Ja, das stimmt', checkBack: 'Ändern',
-      makingTitle: 'Die Dateien werden gemacht', makingText: 'Lass dieses Fenster offen.', failedTitle: 'Das hat nicht geklappt',
+      makingTitle: 'Die Dateien werden gemacht', makingText: 'Lass dieses Fenster offen.', failedTitle: 'Das hat nicht geklappt', failedText: 'Prüf dein Internet und versuch es nochmal. Hilft das nicht, lade die Seite neu.',
       noVideo: 'Dieser Browser kann keine Videos machen. Öffne das Studio in Chrome, Edge oder Safari.',
       notForInstagram: 'Dieser Browser macht Videos, die Instagram nicht annimmt. Mach das Paket in Chrome, Edge oder Safari, bevor du es verkaufst.',
       readyTitle: (shop) => `Bereit für ${shop}`, price: 'Preis für diesen Laden', once: 'Dieses Paket', weekly: 'Abo pro Monat',

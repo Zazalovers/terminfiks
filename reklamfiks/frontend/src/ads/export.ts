@@ -4,7 +4,7 @@ import type { AdCopy, AdPack, Brief } from './types'
 
 // Turns a pack into files. Everything happens in the browser, so no video server has to be paid.
 
-export interface PackFile {
+interface PackFile {
   /** preview = small and watermarked, final = what the owner pays for. */
   variant: 'preview' | 'final'
   /** e.g. "ad-1-feed.jpg", "reel.mp4" */
@@ -24,7 +24,7 @@ function canvasOf(format: Format, width: number): { canvas: HTMLCanvasElement; c
 
 const textOf = (ads: AdCopy[], brief: Brief) => JSON.stringify([ads, brief])
 
-export async function renderStill(
+async function renderStill(
   ad: AdCopy, brief: Brief, photo: Photo | null, format: Format, options: { width: number; mark: boolean },
 ): Promise<Blob> {
   await loadAdFonts(textOf([ad], brief))
@@ -36,7 +36,7 @@ export async function renderStill(
   )
 }
 
-export const REEL_FPS = 30
+const REEL_FPS = 30
 
 /** Old browsers can play videos but not make them. */
 export class NoVideoError extends Error {}

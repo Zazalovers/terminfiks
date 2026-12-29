@@ -6,7 +6,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 0 12px;
   padding: 10px var(--gutter);
 }
 
@@ -17,7 +18,7 @@
 
 @media (max-width: 480px) {
   .landing__top {
-    margin-right: -8px;
+    padding-right: calc(var(--gutter) - 7px);
   }
 
   .landing__top .langs button {
@@ -333,6 +334,11 @@
   padding: 36px var(--gutter) 44px;
   background: var(--ink);
   color: var(--foam);
+}
+
+.landing__foot img {
+  width: 150px;
+  height: auto;
 }
 
 .landing__foot p {

@@ -30,8 +30,8 @@ function Shop({ client, reload }: { client: Client; reload: () => Promise<void> 
   const { copy, lang } = useStudio()
   const t = copy.shop
   const [paying, setPaying] = useState<Paying | null>(null)
-  /** Just paid: the shop should hear that the files are open. */
-  const [unlocked, setUnlocked] = useState<PackRow | null>(null)
+  /** Just paid. If it was for a pack, the shop should hear that the files are open. */
+  const [paid, setPaid] = useState<Paying | null>(null)
   const { busy, failed, run } = useAction()
 
   const newPack = () => run(async () => {
@@ -43,6 +43,9 @@ function Shop({ client, reload }: { client: Client; reload: () => Promise<void> 
   const kind = CATEGORIES.includes(client.category as Category) && KINDS[lang][client.category as Category]
   const [now] = useState(() => Date.now())
   const { monthlyPaidUntil } = client
+  const untilWhen = monthlyPaidUntil && (Date.parse(monthlyPaidUntil) > now
+    ? t.paidUntil(money(client.monthlyPriceCents ?? 0, client.currency), dayMonth(monthlyPaidUntil, lang))
+    : t.paidOver(dayMonth(monthlyPaidUntil, lang)))
   // While the shop owes money, the button for that is on the orange part.
   const canAddPayment = unpaid !== undefined && client.todo?.kind !== 'collectPayment'
 
@@ -62,12 +65,12 @@ function Shop({ client, reload }: { client: Client; reload: () => Promise<void> 
 
       <section className="due" aria-live="polite">
         <div className="due__sheet">
-          {unlocked ? (
+          {paid ? (
             <>
               <h2>{copy.pay.done}</h2>
-              {unlocked.sentAt
-                ? <MessageBox kind="unlocked" to={contact} adLang={toBrief(client.brief).language} pack={unlocked} currency={client.currency} />
-                : <Link to={`/studio/packs/${unlocked.id}`} className="button">{copy.todoGo.finishPack}</Link>}
+              {!paid.pack ? <p>{untilWhen}</p>
+                : paid.pack.sentAt ? <MessageBox kind="unlocked" to={contact} adLang={toBrief(client.brief).language} pack={paid.pack} currency={client.currency} />
+                  : <Link to={`/studio/packs/${paid.pack.id}`} className="button">{copy.todoGo.finishPack}</Link>}
             </>
           ) : (
             <Due client={client} busy={busy} newPack={() => void newPack()} reload={reload} onPay={(pack) => setPaying({ pack })} />
@@ -99,11 +102,7 @@ function Shop({ client, reload }: { client: Client; reload: () => Promise<void> 
       {monthlyPaidUntil && (
         <section className="shop__part">
           <h2>{t.subscription}</h2>
-          <p>
-            {Date.parse(monthlyPaidUntil) > now
-              ? t.paidUntil(money(client.monthlyPriceCents ?? 0, client.currency), dayMonth(monthlyPaidUntil, lang))
-              : t.paidOver(dayMonth(monthlyPaidUntil, lang))}
-          </p>
+          <p>{untilWhen}</p>
           <div className="shop__buttons">
             <button type="button" className="button button--paid" onClick={() => setPaying({ pack: null })}>{t.nextMonthPaid}</button>
             <ConfirmButton label={t.stop} question={t.stopSure(client.name)} onYes={async () => { await api('POST', `/studio/clients/${client.id}/stop-monthly`); await reload() }} />
@@ -118,7 +117,7 @@ function Shop({ client, reload }: { client: Client; reload: () => Promise<void> 
             {client.payments.map((payment) => (
               <li key={payment.id}>
                 <strong>{money(payment.amountCents, payment.currency)}</strong>
-                <span className="rows__side"><ConfirmButton label={t.undo} question={t.undoSure} onYes={async () => { await api('DELETE', `/studio/payments/${payment.id}`); setUnlocked(null); await reload() }} /></span>
+                <span className="rows__side"><ConfirmButton label={t.undo} title={t.undoTitle} question={t.undoSure} onYes={async () => { await api('DELETE', `/studio/payments/${payment.id}`); setPaid(null); await reload() }} /></span>
                 <span>{dayMonth(payment.paidAt, lang)}, {payment.plan === 'weekly' ? copy.monthly : copy.config.once}</span>
               </li>
             ))}
@@ -136,7 +135,7 @@ function Shop({ client, reload }: { client: Client; reload: () => Promise<void> 
           clientId={client.id} currency={client.currency} pack={paying.pack} monthlyCents={client.monthlyPriceCents ?? 0}
           onPaid={async () => {
             setPaying(null)
-            setUnlocked(paying.pack)
+            setPaid(paying)
             await reload()
             window.scrollTo(0, 0)
           }}
@@ -160,7 +159,11 @@ function Due({ client, busy, newPack, reload, onPay }: DueProps): ReactNode {
   const { copy } = useStudio()
   const { todo } = client
   const { busy: closing, failed, run } = useAction()
-  if (!todo) return <p>{copy.shop.nothing}</p>
+  if (!todo) {
+    return client.packs.length > 0
+      ? <p>{copy.shop.nothing}</p>
+      : <button type="button" className="button" disabled={busy} onClick={newPack}>{copy.todoGo.newWeeklyPack}</button>
+  }
 
   const pack = client.packs.find((p) => p.id === todo.packId)
   const weekly = pack?.chosenPlan === 'weekly'

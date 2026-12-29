@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { canShareFiles, downloadFiles, fetchFiles, shareFiles } from '../lib/save'
 
-export interface SaveLabels {
+interface SaveLabels {
   loading: string
   /** The files are here, but the phone wants another tap before it opens the share sheet. */
   ready: string

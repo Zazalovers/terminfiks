@@ -43,7 +43,7 @@ function reasonIn(text: string): string {
   }
 }
 
-export interface Loaded<T> {
+interface Loaded<T> {
   data: T | null
   error: ApiError | null
   reload: () => Promise<void>

@@ -17,6 +17,11 @@ export const BRIEFS: Record<string, Brief> = {
     hours: 'Mo bis Fr, 7 bis 18 Uhr', offer: 'Radwechsel mit Einlagerung', price: 'ab CHF 129', language: 'de', accent: '#f7c600',
     services: [{ label: 'Radwechsel', price: 'CHF 69' }, { label: 'Einlagerung', price: 'CHF 60' }],
   },
+  // Long tails (Ç) and dots (Ë) in the biggest letters.
+  autoservis: {
+    ...EMPTY_BRIEF, name: 'Garazhi Berisha', category: 'garage', city: 'Prishtinë', phone: '044 000 123',
+    offer: 'Ndërrim gomash', price: '€15', language: 'sq', accent: '#f7c600', services: [],
+  },
   beauty: {
     ...EMPTY_BRIEF, name: 'Studio Lea', category: 'beauty', city: 'Basel', address: '', phone: '', instagram: 'studiolea.example',
     hours: '', offer: 'Waschen, schneiden, föhnen', price: 'CHF 89', language: 'de', accent: '#7b2d5b', services: [],

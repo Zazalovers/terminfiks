@@ -9,7 +9,7 @@ const KEY = 'reklamfiks-lang'
  * What was chosen before, then what the page suggests, then the phone's language.
  * Albanian first; German phones get German, because half of the shops are in Switzerland.
  */
-export function startLang<T extends UiLang>(offered: readonly T[], suggested?: T): T {
+function startLang<T extends UiLang>(offered: readonly T[], suggested?: T): T {
   const saved = readSaved()
   if (offered.includes(saved as T)) return saved as T
   if (suggested) return suggested

@@ -62,7 +62,7 @@ function Shell({ start, children }: { start?: UiLang; children: (copy: OwnerCopy
   return (
     <div className="owner">
       <header className="owner__top">
-        <img src="/reklamfiks-logo-light.svg" alt="ReklamFiks" width={150} height={24} />
+        <img src="/reklamfiks-logo-light.svg" alt="ReklamFiks" width={150} height={28} />
         <LangSwitch lang={lang} offered={OFFERED} onChange={setLang} />
       </header>
       <main>{children(OWNER[lang], lang)}</main>

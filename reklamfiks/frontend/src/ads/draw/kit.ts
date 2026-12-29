@@ -87,7 +87,7 @@ export const FONT = {
   hand: (size: number) => `700 ${size}px "Caveat", cursive`,
   serif: (size: number) => `400 ${size}px "Yeseva One", serif`,
 }
-export type FontFn = (size: number) => string
+type FontFn = (size: number) => string
 
 /** Height of a capital letter, as a share of the font size, in the poster font. */
 export const POSTER_CAP = 0.7
@@ -117,7 +117,7 @@ export const upper = (text: string, brief: Brief) => text.toLocaleUpperCase(brie
 
 /**
  * Poster type that fills the box. Uses the real height of every line, so the dots of an Ë
- * never touch the line above. `reveal` (0–1 per line) lets a line rise out of a slot.
+ * never touch the line above and the tail of a Ç never touches what comes below. `reveal` (0–1 per line) lets a line rise out of a slot.
  * Returns the y below the last line.
  */
 export function drawBlock(
@@ -132,7 +132,7 @@ export function drawBlock(
   }
   let lines = block(ctx, text, r.w, r.h, gap, options.maxLines)
   const heightOf = (all: BlockLine[]) =>
-    all.map(metrics).reduce((sum, m, i) => sum + m.up + (i < all.length - 1 ? m.down : 0), 0) + gap * (all.length - 1)
+    all.map(metrics).reduce((sum, m) => sum + m.up + m.down, 0) + gap * (all.length - 1)
   const height = heightOf(lines)
   if (height > r.h) {
     const scale = r.h / height
@@ -156,7 +156,7 @@ export function drawBlock(
         })
       })
     }
-    y += up + (i < lines.length - 1 ? down + gap : 0)
+    y += up + down + (i < lines.length - 1 ? gap : 0)
   })
   return { top, bottom: y }
 }
@@ -205,13 +205,6 @@ export function shadow(ctx: Ctx, color: string, blur: number, dx = 0, dy = 0): v
   ctx.shadowBlur = blur * scale
   ctx.shadowOffsetX = dx * scale
   ctx.shadowOffsetY = dy * scale
-}
-
-export function noShadow(ctx: Ctx): void {
-  ctx.shadowColor = 'transparent'
-  ctx.shadowBlur = 0
-  ctx.shadowOffsetX = 0
-  ctx.shadowOffsetY = 0
 }
 
 export function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number | number[]): void {

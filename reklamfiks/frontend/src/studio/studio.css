@@ -322,6 +322,8 @@
   border-radius: 4px;
   background: var(--foam);
   color: var(--ink);
+  font-size: 1rem;
+  text-align: left;
 }
 
 .dialog[open],
@@ -1083,8 +1085,12 @@ label.button[aria-disabled='true'] {
   width: 100%;
 }
 
-.writer__line .plain {
-  margin-left: 8px;
+/* Two items with a gap, so the button isn't indented when it moves to its own line. */
+.writer__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
 }
 
 .writer__wishes {

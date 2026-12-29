@@ -114,6 +114,7 @@ export function chooseDesigns(brief: Brief, hasPhoto: boolean, earlier: string[]
     ...(brief.services.length >= 2 ? ['receipt' as const] : []),
   ]
   const act: DesignId[] = ['chat', ...(brief.phone ? ['tearoff' as const] : [])]
+  const spare: DesignId[] = ['poster', 'arch', ...act]
 
   const chosen: DesignId[] = []
   const packsAgo = (design: DesignId) => {
@@ -121,7 +122,9 @@ export function chooseDesigns(brief: Brief, hasPhoto: boolean, earlier: string[]
     return i < 0 ? Infinity : i
   }
   const pick = (from: DesignId[], shift: number) => {
-    const free = from.filter((d) => !chosen.includes(d))
+    // Few details mean few designs. Then rather one from another group than the same as last week.
+    const wide = from.every((d) => chosen.includes(d) || packsAgo(d) === 0) ? [...new Set([...from, ...spare])] : from
+    const free = wide.filter((d) => !chosen.includes(d))
     const oldest = Math.max(...free.map(packsAgo))
     const options = free.filter((d) => packsAgo(d) === oldest)
     if (options.length > 0) chosen.push(options[(seed >>> shift) % options.length])

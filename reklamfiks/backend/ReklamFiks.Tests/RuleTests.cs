@@ -116,6 +116,14 @@ public class RuleTests
         Assert.Null(Todo(Shop(pack)));
     }
 
+    [Fact]
+    public void Somebody_who_ended_the_subscription_is_not_offered_one()
+    {
+        var pack = Paid(20);
+        pack.ChosenPlan = Plan.Weekly;
+        Assert.Null(Todo(Shop(pack)));
+    }
+
     // ---------- packs ----------
 
     [Fact]

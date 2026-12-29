@@ -4,7 +4,7 @@ import type { UiLang } from './lang'
 
 export type MessageKind = 'sample' | 'weekly' | 'followUp' | 'lastFollowUp' | 'payment' | 'unlocked' | 'month' | 'result'
 
-export interface MessageFacts {
+interface MessageFacts {
   shop: string
   seller: string
   /** Empty while the app only runs on your own computer: nobody else could open it. Then you send the files yourself. */

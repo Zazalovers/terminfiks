@@ -2,7 +2,7 @@ import type { AdCopy, Brief, DesignId, Lang } from '../types'
 import { arch } from './arch'
 import { chat } from './chat'
 import {
-  reachOf, drawBlock, fit, FONT, FORMATS, grain, inOutCubic, makeStage, outBack, outExpo, placeOf, progress, scoped, STILL, upper, write,
+  drawBlock, fit, FONT, FORMATS, grain, inOutCubic, makeStage, outBack, outExpo, placeOf, progress, reachOf, scoped, STILL, upper, write,
   type Ctx, type Format, type Photo, type Stage,
 } from './kit'
 import { neon } from './neon'
@@ -29,8 +29,8 @@ export function drawAd(ctx: Ctx, format: Format, ad: AdCopy, brief: Brief, image
 }
 
 /** Seconds an ad needs until everything has arrived and could be read. */
-export const sceneSeconds = (ad: AdCopy) => (ad.design === 'chat' ? 4.2 : ad.design === 'tearoff' || ad.design === 'receipt' ? 3.7 : 3.2)
-export const END_SECONDS = 2.4
+const sceneSeconds = (ad: AdCopy) => (ad.design === 'chat' ? 4.2 : ad.design === 'tearoff' || ad.design === 'receipt' ? 3.7 : 3.2)
+const END_SECONDS = 2.4
 const WIPE = 0.36
 /** The Reel starts a moment in: the first frame is also the cover, so it can't be an empty wall. */
 const HEAD_START = 0.45

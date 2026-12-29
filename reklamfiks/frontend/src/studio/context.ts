@@ -3,7 +3,7 @@ import type { StudioCopy, StudioLang } from './studio.copy'
 import type { Settings } from './types'
 
 /** What every screen of the studio needs. */
-export interface StudioContext {
+interface StudioContext {
   lang: StudioLang
   copy: StudioCopy
   settings: Settings

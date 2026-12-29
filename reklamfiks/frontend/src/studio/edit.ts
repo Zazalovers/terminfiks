@@ -6,7 +6,7 @@ import type { PackData } from './types'
 
 // What happens to a pack in the editor. No React in here, so all of it can be tested.
 
-export type TextField = 'headline' | 'sub' | 'price' | 'items' | 'chat' | 'cta'
+type TextField = 'headline' | 'sub' | 'price' | 'items' | 'chat' | 'cta'
 
 const PRINTED: Record<DesignId, TextField[]> = {
   poster: ['headline', 'sub', 'price'],

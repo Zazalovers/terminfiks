@@ -23,16 +23,16 @@ let last: Promise<unknown> = Promise.resolve()
 /**
  * A canvas doesn't wait for fonts. Load them first, with the real text, so the browser
  * also fetches the files for ë, ç, ü or Cyrillic when the text needs them.
+ * Rejects when a font can't be fetched, so no finished ad ever has the wrong letters.
  */
 export async function loadAdFonts(text = ''): Promise<void> {
   const sample = `${text}${text.toLocaleUpperCase()}AaËëÇç0123456789`
   const fresh = [...new Set(sample)].filter((char) => !loaded.has(char))
   if (fresh.length > 0) {
-    last = Promise.all([last, ...ALL.map((font) => document.fonts.load(font, fresh.join('')))])
     fresh.forEach((char) => loaded.add(char))
+    last = Promise.all([last.catch(() => {}), ...ALL.map((font) => document.fonts.load(font, fresh.join('')))])
+    // The next text tries again.
+    last.catch(() => fresh.forEach((char) => loaded.delete(char)))
   }
   await last
 }
-
-/** True once text in these letters can be drawn without waiting. */
-export const fontsReadyFor = (text: string) => loaded.size > 0 && [...text].every((char) => loaded.has(char))

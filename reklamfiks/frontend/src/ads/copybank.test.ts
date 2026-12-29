@@ -99,6 +99,14 @@ describe('chooseDesigns: one ad to stop the thumb, one with the offer, one to ac
     // Everything was used once, so the oldest comes back first.
     expect(chooseDesigns(full, false, [second, first])).toEqual(first)
   })
+  it('finds something new every week, even for a shop with few details', () => {
+    const few: Brief = { ...bare, category: 'barber', offer: 'Schnitt + Bart', price: 'CHF 45', phone: '079 000 12 34' }
+    for (const name of ['Arbeni', 'Drita', 'Besa', 'Liri', 'Fade Lab', 'Kreshta', 'Salon 7', 'Vesa']) {
+      const weeks: string[][] = []
+      for (let week = 0; week < 6; week++) weeks.unshift(chooseDesigns({ ...few, name }, false, weeks))
+      for (let i = 0; i < 5; i++) expect(weeks[i].filter((d) => weeks[i + 1].includes(d)).length, `${name}: ${weeks[i + 1]} then ${weeks[i]}`).toBeLessThanOrEqual(1)
+    }
+  })
   it('uses every design somewhere', () => {
     const used = new Set<string>()
     for (const photo of [true, false]) {

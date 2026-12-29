@@ -45,7 +45,7 @@ export default function Studio() {
   return (
     <div className="studio">
       <header className="studio__top">
-        <Link to="/studio" aria-label={copy.home}><img src="/reklamfiks-logo-light.svg" alt="ReklamFiks" width={168} height={27} /></Link>
+        <Link to="/studio" aria-label={copy.home}><img src="/reklamfiks-logo-light.svg" alt="ReklamFiks" width={168} height={32} /></Link>
         <nav>
           <Link to="/studio/settings" className="studio__settings">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9M13 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0ZM6 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0Z" /></svg>
@@ -97,7 +97,7 @@ function Login({ copy, possible, onDone, children }: { copy: StudioCopy; possibl
   return (
     <main className="login">
       <div className="login__sheet">
-        <img src="/reklamfiks-logo-light.svg" alt="ReklamFiks" width={168} height={27} />
+        <img src="/reklamfiks-logo-light.svg" alt="ReklamFiks" width={168} height={32} />
         <h1>{copy.login.title}</h1>
         {possible ? (
           <form onSubmit={go}>

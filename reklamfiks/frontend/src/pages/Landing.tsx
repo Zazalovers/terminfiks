@@ -65,7 +65,7 @@ export default function Landing() {
   return (
     <div className="landing">
       <header className="landing__top">
-        <img src="/reklamfiks-logo-light.svg" alt="ReklamFiks" width={168} height={27} />
+        <img src="/reklamfiks-logo-light.svg" alt="ReklamFiks" width={168} height={32} />
         <LangSwitch lang={lang} offered={OFFERED} onChange={setLang} />
       </header>
 
@@ -114,7 +114,7 @@ export default function Landing() {
       </main>
 
       <footer className="landing__foot">
-        <img src="/reklamfiks-logo-dark.svg" alt="ReklamFiks" width={150} height={24} />
+        <img src="/reklamfiks-logo-dark.svg" alt="ReklamFiks" width={150} height={28} />
         {site?.whatsApp && <a href={whatsAppLink(site.whatsApp, '')}>{copy.contact}</a>}
         {(site?.sellerName || site?.imprint) && <p>{[site.sellerName, site.imprint].filter(Boolean).join('\n')}</p>}
       </footer>

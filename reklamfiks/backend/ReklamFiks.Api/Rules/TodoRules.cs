@@ -56,7 +56,7 @@ public static class TodoRules
                 return new Todo(TodoKind.Close, sent, sent.LastFollowUpAt!.Value.AddDays(7));
         }
 
-        if (client.MonthlyPaidUntil is null && packs.Find(p => p.Status == PackStatus.Paid && p.SentAt is not null) is { ResultAsked: false } paid && Passed(paid.PaidAt, 14))
+        if (client.MonthlyPaidUntil is null && packs.Find(p => p is { Status: PackStatus.Paid, SentAt: not null }) is { ResultAsked: false, ChosenPlan: not Plan.Weekly } paid && Passed(paid.PaidAt, 14))
             return new Todo(TodoKind.AskResult, paid, paid.PaidAt!.Value.AddDays(14));
 
         if (packs.Find(p => p.SentAt is null) is { } draft)

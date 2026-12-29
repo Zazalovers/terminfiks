@@ -25,7 +25,7 @@ export interface Todo {
   since: string
 }
 
-export interface MoneyRow {
+interface MoneyRow {
   currency: Currency
   monthCents: number
   recurringCents: number
@@ -75,7 +75,7 @@ export interface PackRow extends PackBasics {
   answeredAt: string | null
 }
 
-export interface PaymentRow {
+interface PaymentRow {
   id: number
   plan: Plan
   packId: number | null
@@ -107,7 +107,7 @@ export interface Client extends Contact {
   todo: Todo | null
 }
 
-export interface FileRow {
+interface FileRow {
   variant: 'source' | 'preview' | 'final'
   name: string
   size: number

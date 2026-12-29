@@ -98,7 +98,7 @@ export function SendSheet({ data, pack, photo, upToDate, prices, onPrices, onMad
   if (step === 'failed') {
     return (
       <Dialog title={t.failedTitle} onClose={onClose}>
-        <p>{noVideo ? t.noVideo : copy.failed}</p>
+        <p>{noVideo ? t.noVideo : t.failedText}</p>
         {!noVideo && <button type="button" className="button" onClick={() => setStep('making')}>{copy.retry}</button>}
         {close}
       </Dialog>
