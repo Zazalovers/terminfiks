@@ -19,6 +19,8 @@ export async function api<T = void>(method: Method, url: string, body?: unknown,
   try {
     response = await fetch(`/api${url}`, {
       method, signal,
+      // Finishes even if the phone switches to WhatsApp in the same moment.
+      keepalive: body === undefined && method !== 'GET',
       headers: body === undefined || raw ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : raw ? body : JSON.stringify(body),
     })
@@ -26,6 +28,8 @@ export async function api<T = void>(method: Method, url: string, body?: unknown,
     if (signal?.aborted) throw error
     throw new ApiError(0, 'offline')
   }
+  // The login ends after 30 days. The studio then shows the password field again.
+  if (response.status === 401) window.dispatchEvent(new Event('signed-out'))
   const text = await response.text()
   if (!response.ok) throw new ApiError(response.status, reasonIn(text))
   return (text ? JSON.parse(text) : undefined) as T
@@ -45,19 +49,19 @@ export interface Loaded<T> {
   reload: () => Promise<void>
 }
 
-/** Loads something when a page opens. Old data stays visible while it reloads. */
-export function useLoad<T>(url: string): Loaded<T> {
-  const [state, setState] = useState<{ url: string; data: T | null; error: ApiError | null }>({ url, data: null, error: null })
+type Answer = { url: string | null; data: unknown; error: ApiError | null }
+
+/** Loads something when a page opens, or when the address is known. Old data stays visible while it reloads. */
+export function useLoad<T>(url: string | null): Loaded<T> {
+  const [answer, setAnswer] = useState<Answer>({ url, data: null, error: null })
 
   const load = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const data = await api<T>('GET', url, undefined, signal)
-      if (!signal?.aborted) setState({ url, data, error: null })
-    } catch (error) {
-      if (signal?.aborted) return
-      const problem = error instanceof ApiError ? error : new ApiError(0, 'unknown')
-      setState((old) => ({ url, data: old.url === url ? old.data : null, error: problem }))
-    }
+    if (url === null) return
+    const next: Answer = await api<unknown>('GET', url, undefined, signal).then(
+      (data) => ({ url, data, error: null }),
+      (error: unknown) => ({ url, data: null, error: error instanceof ApiError ? error : new ApiError(0, 'unknown') }),
+    )
+    if (!signal?.aborted) setAnswer((old) => (next.error && old.url === url ? { ...next, data: old.data } : next))
   }, [url])
 
   useEffect(() => {
@@ -66,6 +70,6 @@ export function useLoad<T>(url: string): Loaded<T> {
     return () => stop.abort()
   }, [load])
 
-  const current = state.url === url
-  return { data: current ? state.data : null, error: current ? state.error : null, reload: useCallback(() => load(), [load]) }
+  const current = answer.url === url
+  return { data: current ? (answer.data as T | null) : null, error: current ? answer.error : null, reload: useCallback(() => load(), [load]) }
 }

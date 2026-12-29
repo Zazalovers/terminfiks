@@ -33,9 +33,9 @@ public class AdWriter(IConfiguration config, ILogger<AdWriter> log)
     }
 
     /// <summary>Texts for three ads, one chat for all of them, and one tip for running the ad.</summary>
-    public async Task<JsonObject> WritePack(JsonElement brief, string[] designs, string language, CancellationToken stop)
+    public async Task<JsonObject> WritePack(JsonElement brief, string[] designs, string[] used, string language, CancellationToken stop)
     {
-        var answer = await Ask(Prompts.Write(language), Prompts.PackSchema, [Words(Prompts.PackRequest(brief, designs))], stop);
+        var answer = await Ask(Prompts.Write(language), Prompts.PackSchema, [Words(Prompts.PackRequest(brief, designs, used))], stop);
         return new JsonObject
         {
             ["ads"] = new JsonArray(answer["ad1"]!.DeepClone(), answer["ad2"]!.DeepClone(), answer["ad3"]!.DeepClone()),

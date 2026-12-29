@@ -49,39 +49,43 @@ interface AdCanvasProps {
   play?: string | number
   /** Seconds to wait before it plays. */
   delay?: number
+  /** A small picture next to its name. Screen readers only need the name. */
+  thumbnail?: boolean
   className?: string
 }
 
 /** One ad, drawn with the same code that makes the final file. */
-export function AdCanvas({ ad, brief, photo = null, format = 'feed', play, delay = 0, className }: AdCanvasProps) {
+export function AdCanvas({ ad, brief, photo = null, format = 'feed', play, delay = 0, thumbnail = false, className }: AdCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null)
   const width = useWidth(ref)
   const fonts = useAdFonts(JSON.stringify([ad, brief]))
-  const played = useRef<string | number | undefined>(undefined)
+  const entrance = useRef<{ play?: string | number; start: number }>({ start: 0 })
   const { w, h } = FORMATS[format]
 
   useEffect(() => {
     const canvas = ref.current
     if (!canvas || !width || !fonts) return
     const ctx = prepare(canvas, width, format)
-    if (play === undefined || play === played.current || calm()) {
+    if (play === undefined || calm()) {
       drawAd(ctx, format, ad, brief, photo, STILL)
       return
     }
+    // The same entrance goes on when the words change, so typing doesn't start it again.
+    if (entrance.current.play !== play) entrance.current = { play, start: performance.now() + delay * 1000 }
+    const { start } = entrance.current
     let frame = 0
-    const start = performance.now() + delay * 1000
     const step = (now: number) => {
       const t = Math.max(0, (now - start) / 1000)
       const done = t > 2.6
       drawAd(ctx, format, ad, brief, photo, done ? STILL : t)
-      if (done) played.current = play
-      else frame = requestAnimationFrame(step)
+      if (!done) frame = requestAnimationFrame(step)
     }
     step(performance.now())
     return () => cancelAnimationFrame(frame)
   }, [ad, brief, photo, format, width, fonts, play, delay])
 
-  return <canvas ref={ref} role="img" aria-label={[ad.headline, ad.sub].filter(Boolean).join(' ')} className={className} style={{ aspectRatio: `${w} / ${h}` }} />
+  const label = thumbnail ? { 'aria-hidden': true } : { role: 'img', 'aria-label': [ad.headline, ad.sub].filter(Boolean).join(' ') }
+  return <canvas ref={ref} {...label} className={className} style={{ aspectRatio: `${w} / ${h}` }} />
 }
 
 interface ReelCanvasProps {

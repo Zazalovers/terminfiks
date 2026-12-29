@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using ReklamFiks.Api.Models;
 using ReklamFiks.Api.Rules;
 
@@ -25,8 +26,13 @@ public static class Mapping
     public static PackDto ToDto(this Pack p, DateTime now) => new(
         p.Id, p.ClientId, p.Client!.Name, p.Client.WhatsApp, p.Client.Instagram, p.Status, p.Token, p.Currency,
         p.OnceCents, p.WeeklyCents, p.ChosenPlan, p.CreatedAt, p.SentAt, p.FirstOpenedAt, p.OpenCount, p.PaidAt, p.FollowUps,
-        PackRules.IsExpired(p, now), PackRules.IsMonthlyActive(p.Client, now), Json(p.DesignJson), Json(p.Client.BriefJson),
-        p.Files.Select(f => new FileRow(f.Variant, f.Name, f.Size, f.SavedAt)));
+        PackRules.IsExpired(p, now), PackRules.IsMonthlyActive(p.Client, now),
+        p.SentAt is null && p.PaidAt is null && !PackRules.IsMonthlyActive(p.Client, now) && PackRules.SampleUsed(p.Client, p), Json(p.DesignJson), Json(p.Client.BriefJson),
+        p.Files.Select(f => new FileRow(f.Variant, f.Name, f.Size, f.SavedAt)),
+        p.Client.Packs.Where(other => other.Id < p.Id).OrderByDescending(other => other.Id).Take(4).Select(AdsOf));
+
+    private static IEnumerable<EarlierAd> AdsOf(Pack pack) =>
+        (JsonNode.Parse(pack.DesignJson)?["ads"] as JsonArray ?? []).Select(ad => new EarlierAd((string?)ad?["design"] ?? "", (string?)ad?["headline"] ?? ""));
 
     public static SettingsDto ToDto(this Settings s) => new(
         s.SellerName, s.WhatsApp, s.PaymentInfo, s.PaymentLink, s.Imprint,

@@ -99,8 +99,11 @@ export function seedOf(text: string): number {
 
 const SOFT: Category[] = ['beauty', 'restaurant', 'cafe', 'shop']
 
-/** One ad that stops the thumb, one with the offer, one that tells people what to do. */
-export function chooseDesigns(brief: Brief, hasPhoto: boolean): DesignId[] {
+/**
+ * One ad that stops the thumb, one with the offer, one that tells people what to do.
+ * `earlier` are the designs of the packs before, latest first. What was used longest ago comes back first.
+ */
+export function chooseDesigns(brief: Brief, hasPhoto: boolean, earlier: string[][] = []): DesignId[] {
   const seed = seedOf(`${brief.name}|${brief.city}`)
   const hours = brief.hours.trim() !== ''
   const stop: DesignId[] = hasPhoto
@@ -113,9 +116,15 @@ export function chooseDesigns(brief: Brief, hasPhoto: boolean): DesignId[] {
   const act: DesignId[] = ['chat', ...(brief.phone ? ['tearoff' as const] : [])]
 
   const chosen: DesignId[] = []
+  const packsAgo = (design: DesignId) => {
+    const i = earlier.findIndex((designs) => designs.includes(design))
+    return i < 0 ? Infinity : i
+  }
   const pick = (from: DesignId[], shift: number) => {
     const free = from.filter((d) => !chosen.includes(d))
-    if (free.length > 0) chosen.push(free[(seed >>> shift) % free.length])
+    const oldest = Math.max(...free.map(packsAgo))
+    const options = free.filter((d) => packsAgo(d) === oldest)
+    if (options.length > 0) chosen.push(options[(seed >>> shift) % options.length])
   }
   pick(stop, 0)
   pick(offer.length > 0 ? offer : ['poster', 'arch'], 3)

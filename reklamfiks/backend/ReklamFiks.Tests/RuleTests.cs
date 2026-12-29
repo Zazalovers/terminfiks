@@ -67,6 +67,14 @@ public class RuleTests
         Assert.Equal(expected, Todo(Shop(Sent(sentDaysAgo, followUps, lastFollowUp))));
 
     [Fact]
+    public void A_paid_pack_that_was_never_sent_is_not_forgotten()
+    {
+        var pack = Paid(20);
+        pack.SentAt = null;
+        Assert.Equal(TodoKind.FinishPack, Todo(Shop(pack)));
+    }
+
+    [Fact]
     public void Not_interested_stops_everything()
     {
         var pack = Sent(20);

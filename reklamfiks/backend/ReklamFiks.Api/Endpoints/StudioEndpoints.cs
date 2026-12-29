@@ -74,7 +74,7 @@ public static class StudioEndpoints
 
         api.MapPost("/clients/{id:int}/packs", async (int id, AppDbContext db, TimeProvider clock) =>
         {
-            if (await db.Clients.FindAsync(id) is not { } client) return Results.NotFound();
+            if (await FullClient(db, id) is not { } client) return Results.NotFound();
             var (once, weekly) = (await db.Settings.SingleAsync()).PricesIn(client.Currency);
             var pack = new Pack
             {
@@ -121,7 +121,7 @@ public static class StudioEndpoints
             db.Payments.Remove(payment);
             if (client.Packs.Find(p => p.Id == payment.PackId) is { } pack)
             {
-                pack.Status = PackStatus.Interested;
+                pack.Status = pack.SentAt is null ? PackStatus.Draft : PackStatus.Interested;
                 pack.PaidAt = null;
             }
             if (payment.Plan == Plan.Weekly)
@@ -193,17 +193,14 @@ public static class StudioEndpoints
         {
             var now = Now(clock);
             if (await FullPack(db, id) is not { } pack) return Results.NotFound();
-            if (pack.Status != PackStatus.Draft) return Refuse("already_sent");
+            if (pack.SentAt is not null) return Refuse("already_sent");
             if (pack.Files.TrueForAll(f => f.Variant != FileVariant.Preview)) return Refuse("no_files");
             var client = (await FullClient(db, pack.ClientId))!;
-            var paying = PackRules.IsMonthlyActive(client, now);
-            if (!paying && PackRules.SampleUsed(client, pack)) return Refuse("sample_used"); // A3
-
+            if (pack.PaidAt is null && PackRules.IsMonthlyActive(client, now))
+                (pack.PaidAt, pack.ChosenPlan) = (now, Plan.Weekly); // A9: a paying monthly shop gets the clean files straight away.
+            if (pack.PaidAt is null && PackRules.SampleUsed(client, pack)) return Refuse("sample_used"); // A3
             pack.SentAt = now;
-            // A9: a paying monthly shop gets the clean files straight away.
-            pack.Status = paying ? PackStatus.Paid : PackStatus.Sent;
-            pack.PaidAt = paying ? now : null;
-            pack.ChosenPlan = paying ? Plan.Weekly : null;
+            pack.Status = pack.PaidAt is null ? PackStatus.Sent : PackStatus.Paid;
             await db.SaveChangesAsync();
             return Results.NoContent();
         });
@@ -295,5 +292,5 @@ public static class StudioEndpoints
         db.Clients.Include(c => c.Packs).Include(c => c.Payments).AsSplitQuery().SingleOrDefaultAsync(c => c.Id == id);
 
     private static Task<Pack?> FullPack(AppDbContext db, int id) =>
-        db.Packs.Include(p => p.Client).Include(p => p.Files).SingleOrDefaultAsync(p => p.Id == id);
+        db.Packs.Include(p => p.Client!.Packs).Include(p => p.Files).AsSplitQuery().SingleOrDefaultAsync(p => p.Id == id);
 }

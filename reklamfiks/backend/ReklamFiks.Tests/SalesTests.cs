@@ -78,6 +78,49 @@ public class PaymentTests : ApiTest
     }
 
     [Fact]
+    public async Task A_pack_that_is_paid_before_it_is_sent_goes_out_unlocked()
+    {
+        var (seller, owner) = (await App.Seller(), App.Visitor());
+        var client = await NewShop(seller);
+        var (sample, _) = await NewPack(seller, client);
+        await seller.Post($"/api/studio/packs/{sample}/sent");
+
+        // The owner says on the phone: "Make me another one, I'll pay now."
+        var (pack, token) = await NewPack(seller, client);
+        var pay = new { plan = "once", packId = pack, amountCents = 9900 };
+        var payment = await seller.Post($"/api/studio/clients/{client}/payments", pay);
+        await seller.Send(HttpMethod.Delete, $"/api/studio/payments/{payment.GetProperty("id").GetInt32()}");
+        Assert.Equal("draft", (await seller.Json($"/api/studio/packs/{pack}")).GetProperty("status").GetString());
+
+        await seller.Post($"/api/studio/clients/{client}/payments", pay);
+        Assert.Equal(404, await owner.Status($"/api/public/packs/{token}")); // not sent yet
+        await seller.Post($"/api/studio/packs/{pack}/sent");
+        Assert.Equal("clean", await owner.GetStringAsync($"/api/public/packs/{token}/files/final/ad-1-feed.jpg"));
+    }
+
+    [Fact]
+    public async Task A_new_pack_knows_what_the_shop_already_had()
+    {
+        var seller = await App.Seller();
+        var client = await NewShop(seller);
+        async Task<int> PackWith(params string[] headlines)
+        {
+            App.Clock.Advance(TimeSpan.FromMinutes(1));
+            var id = (await seller.Post($"/api/studio/clients/{client}/packs")).GetProperty("id").GetInt32();
+            await seller.Put($"/api/studio/packs/{id}", new { design = new { ads = headlines.Select(headline => new { design = "neon", headline }) } });
+            return id;
+        }
+        var first = await PackWith("Offen", "Der Stuhl wartet auf dich.");
+        await PackWith("Zum Mitnehmen.");
+        var empty = await seller.Post($"/api/studio/clients/{client}/packs");
+
+        var earlier = empty.GetProperty("earlier").EnumerateArray().Select(pack => string.Join("|", pack.EnumerateArray().Select(ad => ad.GetProperty("headline").GetString())));
+        Assert.Equal(["Zum Mitnehmen.", "Offen|Der Stuhl wartet auf dich."], earlier); // the latest one first
+        Assert.Equal("neon", empty.GetProperty("earlier")[0][0].GetProperty("design").GetString());
+        Assert.Equal(0, (await seller.Json($"/api/studio/packs/{first}")).GetProperty("earlier").GetArrayLength());
+    }
+
+    [Fact]
     public async Task Monthly_shop_gets_new_packs_unlocked_straight_away()
     {
         var (seller, owner) = (await App.Seller(), App.Visitor());
@@ -151,8 +194,14 @@ public class OfferTests : ApiTest
         var client = await NewShop(seller);
         var (first, _) = await NewPack(seller, client);
         var (second, _) = await NewPack(seller, client);
+        async Task<bool> NeedsPayment(int pack) => (await seller.Json($"/api/studio/packs/{pack}")).GetProperty("needsPayment").GetBoolean();
+        Assert.False(await NeedsPayment(second));
+
         await seller.Post($"/api/studio/packs/{first}/sent");
         Assert.Equal(409, await seller.Status(HttpMethod.Post, $"/api/studio/packs/{second}/sent"));
+        Assert.True(await NeedsPayment(second));
+        Assert.True((await seller.Post($"/api/studio/clients/{client}/packs")).GetProperty("needsPayment").GetBoolean());
+        Assert.False(await NeedsPayment(first));
     }
 
     [Fact]
@@ -178,14 +227,30 @@ public class OfferTests : ApiTest
     }
 
     [Fact]
-    public async Task Counts_how_often_the_owner_looked_but_not_the_seller()
+    public async Task Counts_visits_by_the_owner_but_not_every_page_load_and_not_the_seller()
     {
         var (seller, owner) = (await App.Seller(), App.Visitor());
-        var (pack, token) = await NewPack(seller, await NewShop(seller));
+        var client = await NewShop(seller);
+        var (pack, token) = await NewPack(seller, client);
         await seller.Post($"/api/studio/packs/{pack}/sent");
+        async Task<int> Opened() => (await seller.Json($"/api/studio/clients/{client}")).GetProperty("packs")[0].GetProperty("openCount").GetInt32();
+
+        await owner.Json($"/api/public/packs/{token}");
+        App.Clock.Advance(TimeSpan.FromMinutes(20));
+        await owner.Json($"/api/public/packs/{token}"); // back from another app
+        App.Clock.Advance(TimeSpan.FromMinutes(20));
+        await owner.Json($"/api/public/packs/{token}");
+        Assert.Equal(1, await Opened());
+
+        App.Clock.Advance(TimeSpan.FromHours(5)); // in the evening, at home
+        await owner.Json($"/api/public/packs/{token}");
+        Assert.Equal(2, await Opened());
+
+        // The seller looking at it doesn't count.
+        App.Clock.Advance(TimeSpan.FromHours(5));
         await seller.Json($"/api/public/packs/{token}");
-        await owner.Json($"/api/public/packs/{token}");
-        await owner.Json($"/api/public/packs/{token}");
-        Assert.Equal(2, (await seller.Json($"/api/studio/packs/{pack}")).GetProperty("openCount").GetInt32());
+        Assert.Equal(2, await Opened());
     }
+
+
 }

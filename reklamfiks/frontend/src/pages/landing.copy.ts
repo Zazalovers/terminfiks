@@ -1,4 +1,3 @@
-import type { Category } from '../ads/types'
 import type { UiLang } from '../lib/lang'
 
 // "I" is the seller. One person makes and checks the ads, so the page says so.
@@ -11,7 +10,6 @@ export interface LandingCopy {
   cityExample: string
   colour: string
   kind: string
-  kinds: Record<Category, string>
   start: string
   startNote: string
   nameMissing: string
@@ -51,10 +49,6 @@ export const LANDING: Record<UiLang, LandingCopy> = {
     city: 'Qyteti', cityExample: 'Prishtinë',
     colour: 'Ngjyra',
     kind: 'Çfarë dyqani është? Shkëput një.',
-    kinds: {
-      barber: 'Berber', beauty: 'Sallon', restaurant: 'Restorant', cafe: 'Kafene', fastfood: 'Fast food', garage: 'Autoservis',
-      cleaning: 'Pastrim', building: 'Ndërtim', fitness: 'Fitnes', shop: 'Dyqan', other: 'Tjetër',
-    },
     start: 'Dua mostrën falas',
     startNote: 'Pa llogari dhe pa kartë.',
     nameMissing: 'Shkruaj së pari emrin e dyqanit.',
@@ -66,7 +60,7 @@ export const LANDING: Record<UiLang, LandingCopy> = {
     send: 'Dërgo', sending: 'Po dërgohet…', back: 'Kthehu',
     privacy: 'Numrin e përdor vetëm për këtë mostër.',
     contactMissing: 'Më duhet numri ose emri yt në Instagram.',
-    numberWrong: 'Ky numër nuk duket i saktë. Kontrolloje edhe një herë.',
+    numberWrong: 'Ky numër nuk duket i saktë. Shiko edhe a është zgjedhur shteti i duhur.',
     done: 'U bë!',
     doneText: (shop, by) => `Mostrën për ${shop} ta dërgoj në ${by}.`,
     failed: 'Nuk u dërgua. Kontrollo internetin dhe provo përsëri.',
@@ -110,10 +104,6 @@ export const LANDING: Record<UiLang, LandingCopy> = {
     city: 'Ort', cityExample: 'Winterthur',
     colour: 'Farbe',
     kind: 'Was für ein Laden ist es? Reiss einen ab.',
-    kinds: {
-      barber: 'Barber', beauty: 'Coiffeur', restaurant: 'Restaurant', cafe: 'Café', fastfood: 'Take-away', garage: 'Garage',
-      cleaning: 'Reinigung', building: 'Bau', fitness: 'Fitness', shop: 'Geschäft', other: 'Anderes',
-    },
     start: 'Gratis-Muster holen',
     startNote: 'Kein Konto, keine Karte.',
     nameMissing: 'Tipp zuerst den Namen ein.',
@@ -125,7 +115,7 @@ export const LANDING: Record<UiLang, LandingCopy> = {
     send: 'Abschicken', sending: 'Wird gesendet …', back: 'Zurück',
     privacy: 'Die Nummer nutze ich nur für dieses Muster.',
     contactMissing: 'Ich brauche deine Nummer oder deinen Instagram-Namen.',
-    numberWrong: 'Die Nummer stimmt so nicht. Schau nochmal kurz drüber.',
+    numberWrong: 'Die Nummer stimmt so nicht. Schau auch, ob das Land davor stimmt.',
     done: 'Angekommen!',
     doneText: (shop, by) => `Das Muster für ${shop} schicke ich dir per ${by}.`,
     failed: 'Das kam nicht an. Prüf dein Internet und versuch es nochmal.',
@@ -169,10 +159,6 @@ export const LANDING: Record<UiLang, LandingCopy> = {
     city: 'Town', cityExample: 'Prishtina',
     colour: 'Colour',
     kind: 'What kind of shop is it? Tear one off.',
-    kinds: {
-      barber: 'Barber', beauty: 'Salon', restaurant: 'Restaurant', cafe: 'Café', fastfood: 'Takeaway', garage: 'Garage',
-      cleaning: 'Cleaning', building: 'Building', fitness: 'Fitness', shop: 'Store', other: 'Other',
-    },
     start: 'Get my free sample',
     startNote: 'No account, no card.',
     nameMissing: 'Type the name of your shop first.',
@@ -184,7 +170,7 @@ export const LANDING: Record<UiLang, LandingCopy> = {
     send: 'Send', sending: 'Sending…', back: 'Back',
     privacy: 'I only use your number for this sample.',
     contactMissing: 'I need your number or your Instagram name.',
-    numberWrong: 'That number does not look right. Please check it.',
+    numberWrong: 'That number does not look right. Check the country in front of it, too.',
     done: 'Got it!',
     doneText: (shop, by) => `I'll send you the sample for ${shop} on ${by}.`,
     failed: 'That did not arrive. Check your internet and try again.',

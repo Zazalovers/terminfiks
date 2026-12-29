@@ -52,5 +52,8 @@ export function toPack(value: unknown): AdPack | null {
     ...toWords(a), design: oneOf(a.design, DESIGNS, 'poster'), price: text(a.price, 24), items: lines(a.items), chat: toChat(a.chat),
   }))
   if (ads.length === 0) return null
-  return { brief: toBrief(p.brief), ads, plan: toPlan(p.plan), source: p.source === 'ai' ? 'ai' : 'builtin' }
+  return {
+    brief: toBrief(p.brief), ads, plan: toPlan(p.plan), source: p.source === 'ai' ? 'ai' : 'builtin',
+    ...(typeof p.look === 'number' && { look: p.look }),
+  }
 }

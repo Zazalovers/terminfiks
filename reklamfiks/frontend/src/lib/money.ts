@@ -7,6 +7,12 @@ export function money(cents: number, currency: Currency): string {
   return currency === 'EUR' ? `€${number}` : `CHF\u00a0${number}`
 }
 
+/** Adds the currency to a bare number: "45" → "CHF 45". Anything else stays the way it was typed. */
+export function tidyPrice(text: string, currency: Currency): string {
+  const cents = /^\d/.test(text.trim()) ? centsOf(text) : null
+  return cents ? money(cents, currency) : text.trim()
+}
+
 /** "49,5" → 4950. Null when there is no amount in it. */
 export function centsOf(text: string): number | null {
   const match = text.replace(/['’\s\u202f]/g, '').match(/^(?:CHF|EUR|€)?(\d{1,6})(?:[.,](\d{1,2}))?$/i)

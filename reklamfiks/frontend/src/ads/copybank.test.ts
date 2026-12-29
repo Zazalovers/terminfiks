@@ -92,6 +92,13 @@ describe('chooseDesigns: one ad to stop the thumb, one with the offer, one to ac
     const sets = new Set(names.map((name) => chooseDesigns({ ...full, name }, false).join()))
     expect(sets.size).toBeGreaterThanOrEqual(3)
   })
+  it('gives a weekly shop other designs than last time, as far as there are any', () => {
+    const first = chooseDesigns(full, false)
+    const second = chooseDesigns(full, false, [first])
+    expect(second.filter((d) => first.includes(d))).toEqual([])
+    // Everything was used once, so the oldest comes back first.
+    expect(chooseDesigns(full, false, [second, first])).toEqual(first)
+  })
   it('uses every design somewhere', () => {
     const used = new Set<string>()
     for (const photo of [true, false]) {

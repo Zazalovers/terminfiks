@@ -25,6 +25,12 @@
   overflow-wrap: anywhere;
 }
 
+/* The shop's name on its own line, and the rest broken into even lines. */
+.owner__intro span {
+  display: block;
+  text-wrap: balance;
+}
+
 .owner__intro {
   display: grid;
   gap: 20px;

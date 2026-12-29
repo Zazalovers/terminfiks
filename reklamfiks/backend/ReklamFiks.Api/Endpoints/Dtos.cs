@@ -81,7 +81,12 @@ public record ClientDto(
 
 public record FileRow(FileVariant Variant, string Name, long Size, DateTime SavedAt);
 
+public record EarlierAd(string Design, string Headline);
+
+/// <param name="NeedsPayment">The free sample is used (A3), so this one only goes out once it is paid.</param>
+/// <param name="Earlier">The ads of the packs before this one, latest pack first. A weekly shop must not get the same again.</param>
 public record PackDto(
     int Id, int ClientId, string ClientName, string WhatsApp, string Instagram, PackStatus Status, string Token, Currency Currency,
     int OnceCents, int WeeklyCents, Plan? ChosenPlan, DateTime CreatedAt, DateTime? SentAt, DateTime? FirstOpenedAt, int OpenCount,
-    DateTime? PaidAt, int FollowUps, bool Expired, bool Monthly, JsonElement Design, JsonElement Brief, IEnumerable<FileRow> Files);
+    DateTime? PaidAt, int FollowUps, bool Expired, bool Monthly, bool NeedsPayment, JsonElement Design, JsonElement Brief, IEnumerable<FileRow> Files,
+    IEnumerable<IEnumerable<EarlierAd>> Earlier);

@@ -21,6 +21,16 @@ describe('digitsOf', () => {
     expect(digitsOf('12', '41')).toBe('')
     expect(digitsOf('+41 79 000 12 34 56 78 90', '41')).toBe('')
   })
+
+  it('notices a number that belongs to another country, so no stranger gets the message', () => {
+    expect(digitsOf('044 000 123', '41')).toBe('') // Kosovo, but Switzerland is chosen
+    expect(digitsOf('079 000 12 34', '383')).toBe('') // the other way round
+    expect(digitsOf('+383 44 000 123', '41')).toBe('38344000123')
+    expect(digitsOf('069 123 4567', '355')).toBe('355691234567')
+    expect(digitsOf('0151 12345678', '49')).toBe('4915112345678')
+    expect(digitsOf('0664 1234567', '43')).toBe('436641234567')
+    expect(digitsOf('+33 6 12 34 56 78', '41')).toBe('33612345678')
+  })
 })
 
 describe('showNumber', () => {

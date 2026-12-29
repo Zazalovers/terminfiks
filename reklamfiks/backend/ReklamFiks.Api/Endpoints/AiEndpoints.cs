@@ -5,7 +5,8 @@ using ReklamFiks.Api.Ai;
 
 namespace ReklamFiks.Api.Endpoints;
 
-public record AiPackInput(JsonElement Brief, [Required, Length(3, 3)] string[] Designs);
+/// <param name="Used">Headlines this shop already had.</param>
+public record AiPackInput(JsonElement Brief, [Required, Length(3, 3)] string[] Designs, [MaxLength(20)] string[]? Used);
 
 public record AiRewriteInput(JsonElement Brief, JsonElement Ad, [Required] string Design, [Required, StringLength(300, MinimumLength = 2)] string Wish);
 
@@ -30,8 +31,8 @@ public static class AiEndpoints
 
         api.MapPost("/pack", async (AiPackInput input, AdWriter writer, CancellationToken stop) =>
         {
-            if (!Array.TrueForAll(input.Designs, Prompts.Designs.ContainsKey) || LanguageOf(input.Brief) is not { } language) return Results.BadRequest();
-            return Results.Ok(await writer.WritePack(input.Brief, input.Designs, language, stop));
+            if (!Array.TrueForAll(input.Designs, Prompts.Designs.ContainsKey) || LanguageOf(input.Brief) is not { } language || input.Used?.Sum(h => h.Length) > MaxDetails) return Results.BadRequest();
+            return Results.Ok(await writer.WritePack(input.Brief, input.Designs, input.Used ?? [], language, stop));
         });
 
         api.MapPost("/rewrite", async (AiRewriteInput input, AdWriter writer, CancellationToken stop) =>

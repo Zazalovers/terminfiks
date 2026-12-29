@@ -4,20 +4,16 @@ import { CATEGORIES, EMPTY_BRIEF, type Brief, type Category, type DesignId } fro
 import { AdCanvas, ReelCanvas } from '../components/AdCanvas'
 import { LangSwitch } from '../components/LangSwitch'
 import { api, ApiError, useLoad } from '../lib/api'
+import { handleOf } from '../lib/instagram'
+import { COLOURS, KINDS } from '../lib/kinds'
 import { useLang, type UiLang } from '../lib/lang'
-import { centsOf, money, type Currency } from '../lib/money'
+import { money, tidyPrice, type Currency } from '../lib/money'
 import { DIAL_CODES, dialCodeFor, digitsOf } from '../lib/phone'
 import { whatsAppLink } from '../lib/messages'
 import { LANDING, type LandingCopy } from './landing.copy'
 import './landing.css'
 
 const OFFERED = ['sq', 'de', 'en'] as const
-
-/** A colour to start with, so a garage doesn't look like a beauty salon. */
-const COLOURS: Record<Category, string> = {
-  barber: '#2447d6', beauty: '#c2387e', restaurant: '#b3261e', cafe: '#2f6b4f', fastfood: '#ffc52e', garage: '#f5c400',
-  cleaning: '#0b8fb0', building: '#d9480f', fitness: '#b7e32b', shop: '#7a3ff2', other: '#0f766e',
-}
 
 const CALM: Category[] = ['beauty', 'restaurant', 'cafe', 'shop']
 
@@ -215,14 +211,14 @@ function Notice({ copy, lang, brief, name, city, offer, price, nameInput, ads, .
   const send = async (event: FormEvent) => {
     event.preventDefault()
     const whatsApp = digitsOf(number, dialCode)
-    const handle = instagram.trim().replace(/^.*instagram\.com\//, '').replace(/^@/, '').replace(/[/?].*$/, '')
+    const handle = handleOf(instagram)
     if (number.trim() && !whatsApp) return setProblem(copy.numberWrong)
-    if (!whatsApp && !/^[A-Za-z0-9._]{1,30}$/.test(handle)) return setProblem(copy.contactMissing)
+    if (!whatsApp && !handle) return setProblem(copy.contactMissing)
     setProblem('')
     setSending(true)
     try {
       await api('POST', '/public/leads', {
-        name: name.trim(), city: city.trim(), category: brief.category, whatsApp, instagram: whatsApp && !/^[A-Za-z0-9._]{1,30}$/.test(handle) ? '' : handle,
+        name: name.trim(), city: city.trim(), category: brief.category, whatsApp, instagram: handle,
         currency, website, brief: { ...brief, city: city.trim(), phone: number.trim(), instagram: handle },
       })
       setStep('done')
@@ -231,12 +227,6 @@ function Notice({ copy, lang, brief, name, city, offer, price, nameInput, ads, .
     } finally {
       setSending(false)
     }
-  }
-
-  /** "45" → "CHF 45" */
-  const finishPrice = () => {
-    const cents = /^\d/.test(price.trim()) ? centsOf(price) : null
-    if (cents) on.onPrice(money(cents, currency))
   }
 
   return (
@@ -292,7 +282,7 @@ function Notice({ copy, lang, brief, name, city, offer, price, nameInput, ads, .
               </label>
               <label className="field">
                 <span>{copy.price}</span>
-                <input value={price} onChange={(e) => on.onPrice(e.target.value)} onBlur={finishPrice} placeholder={currency === 'CHF' ? 'CHF 45' : '€7'} maxLength={14} inputMode="decimal" />
+                <input value={price} onChange={(e) => on.onPrice(e.target.value)} onBlur={() => on.onPrice(tidyPrice(price, currency))} placeholder={currency === 'CHF' ? 'CHF 45' : '€7'} maxLength={14} inputMode="decimal" />
               </label>
             </div>
             {/* People don't see this field. Programs that fill in every field give themselves away. */}
@@ -318,7 +308,7 @@ function Notice({ copy, lang, brief, name, city, offer, price, nameInput, ads, .
           {CATEGORIES.map((c, i) => (
             <label key={c} className="tear strip" style={{ '--turn': `${(i % 2 ? -1 : 1) * (2 + (i % 3))}deg` } as CSSProperties}>
               <input type="radio" name="category" value={c} checked={c === brief.category} onChange={() => on.onCategory(c)} />
-              <span>{copy.kinds[c]}</span>
+              <span>{KINDS[lang][c]}</span>
             </label>
           ))}
         </div>

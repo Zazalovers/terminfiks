@@ -121,6 +121,9 @@ namespace ReklamFiks.Api.Migrations
                     b.Property<DateTime?>("LastFollowUpAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("LastOpenedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("OnceCents")
                         .HasColumnType("INTEGER");
 

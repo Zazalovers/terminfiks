@@ -79,6 +79,8 @@ export interface AdPack {
   plan: AdPlan | null
   /** Who wrote the text. */
   source: 'ai' | 'builtin'
+  /** How the finished files look (lookOf in the studio). Missing until they are made. */
+  look?: number
 }
 
 export const EMPTY_BRIEF: Brief = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { centsOf, money } from './money'
+import { centsOf, money, tidyPrice } from './money'
 
 describe('money', () => {
   it('prints whole amounts without cents', () => {
@@ -13,6 +13,16 @@ describe('money', () => {
   })
   it('keeps the number and the currency on one line', () => {
     expect(money(9900, 'CHF')).not.toContain(' ') // only no-break spaces
+  })
+})
+
+describe('tidyPrice', () => {
+  it('adds the currency to a bare number and leaves the rest alone', () => {
+    expect(tidyPrice('45', 'CHF')).toBe('CHF\u00a045')
+    expect(tidyPrice(' 7,50 ', 'EUR')).toBe('€7.50')
+    expect(tidyPrice('ab CHF 45', 'EUR')).toBe('ab CHF 45')
+    expect(tidyPrice('10–15 €', 'CHF')).toBe('10–15 €')
+    expect(tidyPrice('', 'CHF')).toBe('')
   })
 })
 

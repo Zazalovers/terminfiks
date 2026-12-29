@@ -12,6 +12,9 @@ public static class PackRules
     public static bool IsExpired(Pack pack, DateTime now) =>
         pack.Status is not (PackStatus.Draft or PackStatus.Paid) && pack.SentAt <= now.AddDays(-30);
 
+    /// <summary>Phones load the page again after every trip to another app. That is still the same visit.</summary>
+    public static bool IsNewVisit(Pack pack, DateTime now) => !(now - pack.LastOpenedAt < TimeSpan.FromMinutes(30));
+
     /// <summary>A9: the shop has paid for today.</summary>
     public static bool IsMonthlyActive(Client client, DateTime now) => client.MonthlyPaidUntil >= now;
 

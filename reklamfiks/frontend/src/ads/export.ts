@@ -38,6 +38,9 @@ export async function renderStill(
 
 export const REEL_FPS = 30
 
+/** Old browsers can play videos but not make them. */
+export class NoVideoError extends Error {}
+
 /**
  * Encodes the Reel as MP4. H.264 is what Instagram wants. Browsers without an H.264 encoder
  * (some Linux builds) get VP9 in the MP4, good enough to look at; `playsOnInstagram` says which.
@@ -52,7 +55,7 @@ export async function renderReel(
   const { canvas, ctx } = canvasOf('story', options.width)
   const { w, h } = FORMATS.story
   const codec = await getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width: canvas.width, height: canvas.height })
-  if (!codec) throw new Error('This browser cannot encode video.')
+  if (!codec) throw new NoVideoError('This browser cannot encode video.')
 
   const reel = makeReel(ads, brief, photo)
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() })

@@ -24,6 +24,9 @@ public class Pack
     public DateTime CreatedAt { get; set; }
     public DateTime? SentAt { get; set; }
     public DateTime? FirstOpenedAt { get; set; }
+    public DateTime? LastOpenedAt { get; set; }
+
+    /// <summary>Visits by the shop, not page loads (see PackRules.IsNewVisit).</summary>
     public int OpenCount { get; set; }
     public DateTime? AnsweredAt { get; set; }
     public DateTime? PaidAt { get; set; }

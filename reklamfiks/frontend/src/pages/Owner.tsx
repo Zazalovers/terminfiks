@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { contrast } from '../ads/color'
 import type { AdPlan } from '../ads/types'
+import { CopyText } from '../components/CopyText'
 import { LangSwitch } from '../components/LangSwitch'
+import { SaveButton } from '../components/SaveButton'
 import { api, ApiError, useLoad } from '../lib/api'
 import { calm } from '../lib/calm'
 import { dayMonth } from '../lib/date'
 import { useLang, type UiLang } from '../lib/lang'
 import { whatsAppLink } from '../lib/messages'
 import { money, type Currency } from '../lib/money'
-import { canShareFiles, downloadFiles, fetchFiles, shareFiles } from '../lib/save'
 import { OWNER, type OwnerCopy } from './owner.copy'
 import './owner.css'
 
@@ -137,7 +138,7 @@ function Shop({ pack, base, answerUrl, reload }: { pack: PublicPack; base: strin
             {!open && <Payment key="pay" pack={pack} copy={copy} chat={chat(copy, copy.pay.chatText(pack.shop))} onOther={() => setChoosing(true)} />}
             <div>
               <section className="owner__intro">
-                <Title>{pack.shop},<br />{copy.title}</Title>
+                <Title>{pack.shop}, <span>{copy.title}</span></Title>
                 <ReelVideo src={`${base}/files/preview/reel.mp4`} poster={`${base}/files/preview/ad-1-feed.jpg`} copy={copy} />
                 <p>{copy.lead}</p>
               </section>
@@ -254,7 +255,7 @@ function Ads({ pack, base, copy }: { pack: PublicPack; base: string; copy: Owner
               <p id={`save-${i}`}>{copy.yours.saveAs}</p>
               <div role="group" aria-labelledby={`save-${i}`}>
                 {FORMATS.map((format) => `ad-${i + 1}-${format}.jpg`).filter(has).map((name) => (
-                  <SaveButton key={name} files={[{ url: url(name), name }]} copy={copy} className="button button--line">
+                  <SaveButton key={name} files={[{ url: url(name), name }]} labels={saveLabels(copy)} className="button button--line">
                     {copy.yours.formats[FORMATS.find((f) => name.includes(f))!]}
                   </SaveButton>
                 ))}
@@ -267,41 +268,7 @@ function Ads({ pack, base, copy }: { pack: PublicPack; base: string; copy: Owner
   )
 }
 
-function CopyText({ text, label, done, className }: { text: string; label: string; done: string; className: string }) {
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 2500)
-    return () => clearTimeout(timer)
-  }, [copied])
-  return (
-    <button type="button" className={className} aria-live="polite" onClick={() => void navigator.clipboard.writeText(text).then(() => setCopied(true))}>
-      {copied ? done : label}
-    </button>
-  )
-}
-
-function SaveButton({ files, copy, className = 'button', children }: { files: { url: string; name: string }[]; copy: OwnerCopy; className?: string; children: ReactNode }) {
-  const [state, setState] = useState<'idle' | 'loading' | 'failed' | File[]>('idle')
-  const save = async () => {
-    if (!canShareFiles()) return downloadFiles(files.map((f) => ({ ...f, url: `${f.url}?download=true` })))
-    try {
-      let ready = Array.isArray(state) ? state : null
-      if (!ready) {
-        setState('loading')
-        ready = await fetchFiles(files)
-      }
-      setState((await shareFiles(ready)) === 'done' ? 'idle' : ready)
-    } catch {
-      setState('failed')
-    }
-  }
-  return (
-    <button type="button" className={className} disabled={state === 'loading'} aria-live="polite" onClick={() => void save()}>
-      {state === 'loading' ? copy.yours.loading : state === 'failed' ? copy.offline.retry : Array.isArray(state) ? copy.yours.ready : children}
-    </button>
-  )
-}
+const saveLabels = (copy: OwnerCopy) => ({ loading: copy.yours.loading, ready: copy.yours.ready, retry: copy.offline.retry })
 
 function Yours({ pack, base, copy }: { pack: PublicPack; base: string; copy: OwnerCopy }) {
   const file = (name: string) => ({ name, url: `${base}/files/final/${name}` })
@@ -312,8 +279,8 @@ function Yours({ pack, base, copy }: { pack: PublicPack; base: string; copy: Own
       <ReelVideo src={file('reel.mp4').url} poster={file('ad-1-story.jpg').url} copy={copy} />
       <div className="owner__save">
         <p>{copy.yours.lead}</p>
-        <SaveButton files={images} copy={copy}>{copy.yours.allImages}</SaveButton>
-        <SaveButton files={[file('reel.mp4')]} copy={copy} className="button button--ink">{copy.yours.reel}</SaveButton>
+        <SaveButton files={images} labels={saveLabels(copy)}>{copy.yours.allImages}</SaveButton>
+        <SaveButton files={[file('reel.mp4')]} labels={saveLabels(copy)} className="button button--ink">{copy.yours.reel}</SaveButton>
       </div>
     </section>
   )

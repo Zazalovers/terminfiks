@@ -1,13 +1,13 @@
 import type { Currency } from './money'
 
-/** Countries we start in. The first one of a currency is the default. */
+/** Countries we start in. The first one of a currency is the default. `digits` is the length after the country code. */
 export const DIAL_CODES = [
-  { code: '41', country: 'CH', currency: 'CHF' },
-  { code: '383', country: 'XK', currency: 'EUR' },
-  { code: '389', country: 'MK', currency: 'EUR' },
-  { code: '355', country: 'AL', currency: 'EUR' },
-  { code: '49', country: 'DE', currency: 'EUR' },
-  { code: '43', country: 'AT', currency: 'EUR' },
+  { code: '41', country: 'CH', currency: 'CHF', digits: [9, 9] },
+  { code: '383', country: 'XK', currency: 'EUR', digits: [8, 8] },
+  { code: '389', country: 'MK', currency: 'EUR', digits: [8, 8] },
+  { code: '355', country: 'AL', currency: 'EUR', digits: [8, 9] },
+  { code: '49', country: 'DE', currency: 'EUR', digits: [7, 12] },
+  { code: '43', country: 'AT', currency: 'EUR', digits: [7, 13] },
 ] as const
 
 export const dialCodeFor = (currency: Currency): string => DIAL_CODES.find((d) => d.currency === currency)!.code
@@ -20,7 +20,11 @@ export function digitsOf(input: string, dialCode: string): string {
   else if (digits.startsWith('00')) digits = digits.slice(2)
   else if (digits.startsWith('0')) digits = dialCode + digits.slice(1)
   else if (!digits.startsWith(dialCode) || digits.length < 10) digits = digits && dialCode + digits
-  return digits.length >= 9 && digits.length <= 15 ? digits : ''
+  // With the wrong country, the message would go to a stranger. The length often gives it away.
+  const known = DIAL_CODES.find((d) => digits.startsWith(d.code))
+  const length = digits.length - (known?.code.length ?? 0)
+  const [min, max] = known?.digits ?? [9, 15]
+  return length >= min && length <= max ? digits : ''
 }
 
 /** "41790001234" → "+41 79 000 12 34" */

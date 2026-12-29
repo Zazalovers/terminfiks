@@ -40,7 +40,7 @@ public static class TodoRules
             var newest = packs.FirstOrDefault();
             if (newest is null)
                 return new Todo(TodoKind.NewWeeklyPack, null, now);
-            if (newest.Status != PackStatus.Draft && Passed(newest.SentAt, 7))
+            if (Passed(newest.SentAt, 7))
                 return new Todo(TodoKind.NewWeeklyPack, null, newest.SentAt!.Value.AddDays(7));
         }
 
@@ -56,10 +56,10 @@ public static class TodoRules
                 return new Todo(TodoKind.Close, sent, sent.LastFollowUpAt!.Value.AddDays(7));
         }
 
-        if (client.MonthlyPaidUntil is null && packs.Find(p => p.Status == PackStatus.Paid) is { ResultAsked: false } paid && Passed(paid.PaidAt, 14))
+        if (client.MonthlyPaidUntil is null && packs.Find(p => p.Status == PackStatus.Paid && p.SentAt is not null) is { ResultAsked: false } paid && Passed(paid.PaidAt, 14))
             return new Todo(TodoKind.AskResult, paid, paid.PaidAt!.Value.AddDays(14));
 
-        if (packs.Find(p => p.Status == PackStatus.Draft) is { } draft)
+        if (packs.Find(p => p.SentAt is null) is { } draft)
             return new Todo(TodoKind.FinishPack, draft, draft.CreatedAt);
 
         return null;

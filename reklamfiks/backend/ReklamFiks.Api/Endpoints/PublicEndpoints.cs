@@ -63,8 +63,9 @@ public static class PublicEndpoints
             var status = StatusOf(pack, now);
             if (http.User.Identity?.IsAuthenticated != true)
             {
+                if (PackRules.IsNewVisit(pack, now)) pack.OpenCount++;
                 pack.FirstOpenedAt ??= now;
-                pack.OpenCount++;
+                pack.LastOpenedAt = now;
                 await db.SaveChangesAsync();
             }
 

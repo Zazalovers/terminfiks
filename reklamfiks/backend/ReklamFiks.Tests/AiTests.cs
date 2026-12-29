@@ -73,6 +73,17 @@ public class AiTests : AiTest
         Assert.Contains("Kafe Rrapi", question);
         Assert.Contains("receipt", question);
         Assert.Contains("Albanian", sent.Body.GetProperty("system").ToString() + question);
+        Assert.DoesNotContain("already had", question);
+    }
+
+    [Fact]
+    public async Task Is_told_which_headlines_the_shop_already_had()
+    {
+        Claude.Says(Pack);
+        await (await SellerWithKey()).Post("/api/studio/ai/pack", new { brief = Brief, designs = new[] { "neon", "receipt", "chat" }, used = new[] { "Kafja e parë, pastaj bota.", "Hapur" } });
+        var question = Claude.Requests.Single().Body.GetProperty("messages")[0].ToString();
+        Assert.Contains("already had", question);
+        Assert.Contains("pastaj bota", question);
     }
 
     [Fact]
