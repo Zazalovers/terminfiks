@@ -39,6 +39,29 @@ public class LoginTests : ApiTest
     }
 
     [Fact]
+    public async Task Without_a_password_only_your_own_computer_gets_in()
+    {
+        using var open = new App { Environment = "Development", Config = { ["Studio:Password"] = "" } };
+        var http = open.Visitor();
+        async Task<int> Ask(string host, string header = "Accept", string value = "*/*")
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, "/api/studio/clients") { Headers = { Host = host } };
+            request.Headers.TryAddWithoutValidation(header, value);
+            return (int)(await http.SendAsync(request)).StatusCode;
+        }
+
+        Assert.Equal(200, await Ask("localhost:5174"));
+        Assert.Equal(200, await Ask("127.0.0.1:5081", "Sec-Fetch-Site", "same-origin"));
+        Assert.Equal(200, await Ask("[::1]:5081"));
+        // Through a tunnel or the Wi-Fi it also arrives from this computer, but somebody else is asking.
+        Assert.Equal(401, await Ask("something.tunnel.example"));
+        Assert.Equal(401, await Ask("192.168.1.20:5174"));
+        Assert.Equal(401, await Ask("localhost:5174", "X-Forwarded-For", "203.0.113.7"));
+        // Another website in the same browser.
+        Assert.Equal(401, await Ask("localhost:5081", "Sec-Fetch-Site", "cross-site"));
+    }
+
+    [Fact]
     public void Production_does_not_start_without_a_password()
     {
         using var open = new App { Config = { ["Studio:Password"] = "" } };

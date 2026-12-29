@@ -252,6 +252,18 @@ a {
   text-underline-offset: 6px;
 }
 
+/* In a header it shares one line with the logo, on phones too. */
+@media (max-width: 480px) {
+  header > .langs {
+    margin-right: -7px;
+  }
+
+  header > .langs button {
+    padding: 0 7px;
+    font-size: 0.875rem;
+  }
+}
+
 /* The strips of a tear-off notice. The chosen one comes off a little (the ReklamFiks mark, in motion). */
 .tear {
   border: 0;

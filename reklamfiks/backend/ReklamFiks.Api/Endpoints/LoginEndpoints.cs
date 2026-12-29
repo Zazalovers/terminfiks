@@ -37,13 +37,24 @@ public static class LoginEndpoints
             options.Events.OnRedirectToAccessDenied = options.Events.OnRedirectToLogin;
         });
 
-        // On your own computer it also works without a password, but only from this computer.
+        // On your own computer it also works without a password.
         var open = development && password.Length == 0;
         builder.Services.AddAuthorizationBuilder().AddPolicy(SellerPolicy, policy => policy.RequireAssertion(context =>
             context.User.Identity?.IsAuthenticated == true || (open && context.Resource is HttpContext http && IsLocal(http))));
     }
 
-    private static bool IsLocal(HttpContext http) => http.Connection.RemoteIpAddress is not { } ip || IPAddress.IsLoopback(ip);
+    /// <summary>
+    /// Somebody at this computer is asking. The address alone doesn't say so: a tunnel, the Wi-Fi (vite --host)
+    /// and other websites in the same browser arrive from here as well.
+    /// </summary>
+    private static bool IsLocal(HttpContext http)
+    {
+        var request = http.Request;
+        return (http.Connection.RemoteIpAddress is not { } ip || IPAddress.IsLoopback(ip))
+            && request.Host.Host is "localhost" or "127.0.0.1" or "[::1]"
+            && !request.Headers.ContainsKey("X-Forwarded-For")
+            && (string?)request.Headers["Sec-Fetch-Site"] is null or "same-origin" or "none";
+    }
 
     public static void MapLogin(this IEndpointRouteBuilder app)
     {

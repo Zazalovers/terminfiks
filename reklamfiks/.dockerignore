@@ -1,0 +1,11 @@
+# Never put shops, payments or passwords into the image.
+**/storage
+**/.env
+**/.env.*
+
+**/node_modules
+**/dist
+**/bin
+**/obj
+backend/ReklamFiks.Tests
+docs

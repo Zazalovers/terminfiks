@@ -16,17 +16,6 @@
   height: auto;
 }
 
-@media (max-width: 480px) {
-  .landing__top {
-    padding-right: calc(var(--gutter) - 7px);
-  }
-
-  .landing__top .langs button {
-    padding: 0 7px;
-    font-size: 0.875rem;
-  }
-}
-
 /* ---------- the wall: a notice to fill in, and the ads it makes ---------- */
 
 .wall {

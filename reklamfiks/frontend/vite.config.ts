@@ -8,7 +8,8 @@ export default defineConfig({
   server: {
     port: 5174,
     strictPort: true,
-    proxy: { '/api': 'http://localhost:5081' },
+    // The API must see who is really asked for: without a password it only answers to localhost.
+    proxy: { '/api': { target: 'http://localhost:5081', changeOrigin: false } },
   },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
 })

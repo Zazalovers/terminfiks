@@ -1,0 +1,21 @@
+{
+  "name": "reklamfiks",
+  "private": true,
+  "description": "ReklamFiks: an AI ad studio for selling finished ads to small local businesses. Front end (Vite) and back end (.NET 10).",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "postinstall": "npm install --prefix frontend && cd backend && dotnet tool restore && dotnet restore",
+    "dev": "node --env-file-if-exists=.env node_modules/concurrently/dist/bin/index.js -k -n api,web -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "dotnet run --project backend/ReklamFiks.Api --launch-profile http",
+    "dev:web": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend && dotnet build backend",
+    "test": "npm test --prefix frontend && dotnet test backend",
+    "lint": "npm run lint --prefix frontend",
+    "migration:add": "cd backend && dotnet tool run dotnet-ef migrations add --project ReklamFiks.Api"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
