@@ -1,0 +1,3 @@
+# Shops, payments, pictures and login keys. Never commit them.
+# (Not "data/": on Windows and Mac that is the same folder as the code in Data/.)
+/backend/ReklamFiks.Api/storage/

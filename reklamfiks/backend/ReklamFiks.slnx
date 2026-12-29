@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ReklamFiks.Api/ReklamFiks.Api.csproj" />
+  <Project Path="ReklamFiks.Tests/ReklamFiks.Tests.csproj" />
+</Solution>

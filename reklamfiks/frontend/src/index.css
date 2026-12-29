@@ -1,0 +1,357 @@
+@import '@fontsource/unbounded/600.css';
+@import '@fontsource/unbounded/800.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/600.css';
+
+/* Colours and fonts from docs/brand-book.md, shared with TerminFiks. */
+:root {
+  --ink: #14161c;
+  --foam: #f6f1e8;
+  --fiks-orange: #f2541b;
+  --paper: #fffdf9;
+  /* Ink at lower strength, for lines and quiet text on Foam. */
+  --line: rgb(20 22 28 / 16%);
+  --quiet: rgb(20 22 28 / 68%);
+  --paid: #17603f;
+  --alarm: #a3210f;
+
+  --font-heading: 'Unbounded', system-ui, sans-serif;
+  --font-text: 'Inter', system-ui, sans-serif;
+
+  color: var(--ink);
+  background: var(--foam);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img,
+canvas,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+canvas {
+  width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select,
+input[type='color'],
+input[type='file'] {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Orange with Ink text: 5.2:1. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fiks-orange);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: #ff6930;
+}
+
+.button:active {
+  translate: 0 1px;
+}
+
+.button:disabled {
+  background: var(--line);
+  color: var(--quiet);
+  cursor: default;
+  translate: none;
+}
+
+.button--wide {
+  width: 100%;
+}
+
+.button--ink {
+  background: var(--ink);
+  color: var(--foam);
+}
+
+.button--ink:hover {
+  background: #2b2f3a;
+}
+
+.button--line {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.button--line:hover {
+  background: rgb(20 22 28 / 6%);
+}
+
+/* A button that looks like a link. */
+.plain {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: end;
+  min-width: 0;
+}
+
+.field > span,
+.field > label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.field textarea {
+  min-height: 108px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.field ::placeholder {
+  color: rgb(20 22 28 / 56%);
+}
+
+.field input[type='color'] {
+  padding: 5px;
+}
+
+.problem {
+  color: var(--alarm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.langs {
+  display: flex;
+  gap: 2px;
+}
+
+.langs button {
+  min-height: 44px;
+  padding: 0 9px;
+  border: 0;
+  background: none;
+  font-size: 0.9375rem;
+}
+
+.langs button[aria-pressed='true'] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--fiks-orange);
+  text-underline-offset: 6px;
+}
+
+/* In a header it shares one line with the logo, on phones too. */
+@media (max-width: 480px) {
+  header > .langs {
+    margin-right: -7px;
+  }
+
+  header > .langs button {
+    padding: 0 7px;
+    font-size: 0.875rem;
+  }
+}
+
+/* The strips of a tear-off notice. The chosen one comes off a little (the ReklamFiks mark, in motion). */
+.tear {
+  border: 0;
+  border-top: 2px dashed rgb(20 22 28 / 34%);
+  background: var(--foam);
+  color: var(--ink);
+  cursor: pointer;
+  transition: translate 0.22s cubic-bezier(0.3, 1.6, 0.6, 1), rotate 0.22s cubic-bezier(0.3, 1.6, 0.6, 1), background-color 0.15s;
+}
+
+.tear:hover {
+  background: #fff;
+}
+
+.tear:has(:checked),
+.tear[data-torn] {
+  background: var(--ink);
+  border-top-color: transparent;
+  color: var(--foam);
+  translate: 0 14px;
+  rotate: var(--turn);
+}
+
+/* Real steps, in this order, so they have numbers. */
+.steps {
+  display: grid;
+  gap: 26px;
+  margin-top: 32px;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: start;
+  max-width: 48ch;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 0.95;
+  color: var(--fiks-orange);
+}
+
+.reel {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+}
+
+.reel__play {
+  position: absolute;
+  inset: 0;
+  width: 84px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--fiks-orange);
+  fill: var(--ink);
+}
+
+/* For screen readers only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
